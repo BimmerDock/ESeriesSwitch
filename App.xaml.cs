@@ -1,14 +1,138 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using ESeriesSwitch.Localization;
+using ESeriesSwitch.Services;
 
 namespace ESeriesSwitch
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
     public partial class App : Application
     {
-    }
+        const string AppTitle = "E-Series ⇄ ISTA+ Switch";
 
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+            Loc.Instance.SetLanguage(AppSettings.LoadLanguage());
+            QuickSwitch.ConfigureJumpList(this);
+
+            // --eseries / --ista / --toggle (jump list, desktop shortcut): switch without opening the window
+            var arg = e.Args.FirstOrDefault()?.Trim().ToLowerInvariant();
+            if (arg is QuickSwitch.ArgESeries or QuickSwitch.ArgIsta or QuickSwitch.ArgToggle)
+            {
+                if (RunQuickSwitch(arg))
+                {
+                    Shutdown();
+                    return;
+                }
+            }
+
+            new MainWindow().Show();
+        }
+
+        /// <summary>Returns false when the window should open instead (toggle from the partial state).</summary>
+        static bool RunQuickSwitch(string arg)
+        {
+            EnvStatus status;
+            try
+            {
+                status = EnvironmentSwitcher.GetStatus();
+            }
+            catch (Exception ex)
+            {
+                Message(Loc.T("ErrReadEnv", ex.Message), MessageBoxButton.OK, MessageBoxImage.Error);
+                return true;
+            }
+
+            ToolMode target;
+            if (arg == QuickSwitch.ArgToggle)
+            {
+                // Partial state: which way to go is the user's decision, so show the window
+                if (status.Mode == ToolMode.Mixed)
+                    return false;
+                target = status.Mode == ToolMode.Ista ? ToolMode.ESeries : ToolMode.Ista;
+            }
+            else
+            {
+                target = arg == QuickSwitch.ArgIsta ? ToolMode.Ista : ToolMode.ESeries;
+            }
+
+            var settings = AppSettings.Load();
+            var modeName = Loc.T(target == ToolMode.ESeries ? "SwitchedESeries" : "SwitchedIsta");
+
+            if (status.Mode == target)
+            {
+                TryApplyShortcuts(settings, target);
+                Message(Loc.T("QuickAlready", modeName), MessageBoxButton.OK, MessageBoxImage.Information);
+                return true;
+            }
+
+            try
+            {
+                EnvironmentSwitcher.SwitchTo(target);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Message(Loc.T("ErrNoPermission"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Message(Loc.T("ErrSwitchFailed", ex.Message), MessageBoxButton.OK, MessageBoxImage.Error);
+                return true;
+            }
+
+            TryApplyShortcuts(settings, target);
+
+            var icomNote = target == ToolMode.ESeries && EdiabasConfig.IsIcomActive() ? Loc.T("IcomNote") : "";
+            var answer = Message(Loc.T("SwitchSuccess", modeName, icomNote), MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    EnvironmentSwitcher.RestartComputer();
+                }
+                catch (Exception ex)
+                {
+                    Message(Loc.T("ErrRestart", ex.Message), MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            return true;
+        }
+
+        static void TryApplyShortcuts(SettingsData settings, ToolMode mode)
+        {
+            try
+            {
+                DesktopShortcuts.ApplyForMode(settings, mode);
+            }
+            catch
+            {
+                // The switch itself succeeded; the window shows shortcut problems the next time it opens
+            }
+        }
+
+        // Without a window a message box can open behind other windows, so it gets a topmost, invisible owner
+        static MessageBoxResult Message(string text, MessageBoxButton buttons, MessageBoxImage image)
+        {
+            var owner = new Window
+            {
+                Topmost = true,
+                ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None,
+                AllowsTransparency = true,
+                Opacity = 0,
+                Width = 1,
+                Height = 1,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            owner.Show();
+            try
+            {
+                return MessageBox.Show(owner, text, AppTitle, buttons, image);
+            }
+            finally
+            {
+                owner.Close();
+            }
+        }
+    }
 }

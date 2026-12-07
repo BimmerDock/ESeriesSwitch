@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace ESeriesSwitch.Services
 {
@@ -19,7 +20,8 @@ namespace ESeriesSwitch.Services
     public sealed record ShortcutSyncResult(int Hidden, int Restored, IReadOnlyList<string> Skipped, IReadOnlyList<string> Errors);
 
     /// <summary>
-    /// Hides the selected desktop shortcuts while ISTA+ is active, so the desktop itself shows which mode is on.
+    /// Hides the shortcuts of the tools that do not work in the active mode, so the desktop itself shows which mode
+    /// is on: the E-series tools while ISTA+ is active, and (optionally) the F/G-series tools while E-series mode is.
     /// Nothing is deleted: shortcuts are moved to C:\ProgramData\ESeriesSwitch\HiddenShortcuts and moved back
     /// to exactly where they came from, including the icon's position on the desktop. A manifest records every move.
     /// </summary>
@@ -27,11 +29,21 @@ namespace ESeriesSwitch.Services
     {
         static readonly string[] Extensions = [".lnk", ".url"];
 
-        // Suggested for hiding: the E-series tools (installed under EC-APPS, or the classic EDIABAS / INPA / NCS / NFS folders)
-        static readonly string[] SuggestedTargetParts = [@"\EC-APPS\", @"\INPA\", @"\NCSEXPER\", @"\NFS\", @"\EDIABAS\"];
-        static readonly string[] SuggestedNameParts = ["inpa", "tool32", "ncs", "winkfp", "nfs", "ediabas"];
-        // Never suggested: needed in ISTA+ mode as well
-        static readonly string[] NeverSuggestedParts = ["ista", "radar"];
+        // Suggested E-series tools: installed under EC-APPS, or the classic EDIABAS / INPA / NCS / NFS folders
+        static readonly string[] ESeriesTargetParts = [@"\EC-APPS\", @"\INPA\", @"\NCSEXPER\", @"\NFS\", @"\EDIABAS\"];
+        static readonly string[] ESeriesNameParts = ["inpa", "tool32", "ncs", "winkfp", "nfs", "ediabas"];
+
+        // Suggested F/G-series tools: ISTA+ (Rheingold, AOS Launcher), E-Sys, ESysUltra and BimmerUtility
+        static readonly string[] FgTargetParts =
+            [@"\ISTA\", @"\Rheingold\", @"\ISPI\", "ISTAGUI", @"\E-Sys\", "E-Sys.", "ESysLauncher", "ESysUltra", "BimmerUtility"];
+        static readonly Regex FgNameRegex = new(
+            @"(?<![a-z])(ista|rheingold|ispi|e-?sys(ultra|plus|launcher)?|bimmer\s?utility)(?![a-z])", RegexOptions.IgnoreCase);
+
+        // Never suggested: needed in both modes (the ICOM is reserved with ITool Radar for both)
+        static readonly string[] NeverSuggestedParts = ["radar"];
+
+        // The app's own quick-switch shortcut is never listed
+        const string OwnExeName = "ESeriesSwitch.exe";
 
         public static string StoreDir { get; } = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
@@ -61,7 +73,10 @@ namespace ESeriesSwitch.Services
                 foreach (var path in Directory.EnumerateFiles(dir).Where(IsShortcut))
                 {
                     var fileName = Path.GetFileName(path);
-                    items.Add(new ShortcutItem(KeyOf(location, fileName), location, fileName, false, ReadTarget(path)));
+                    var target = ReadTarget(path);
+                    if (IsOwnShortcut(target))
+                        continue;
+                    items.Add(new ShortcutItem(KeyOf(location, fileName), location, fileName, false, target));
                 }
             }
 
@@ -74,31 +89,57 @@ namespace ESeriesSwitch.Services
                     ReadTarget(Path.Combine(StoreDir, entry.StoredFile))));
             }
 
-            // Suggested (E-series) tools first, then alphabetically
-            return items
-                .OrderByDescending(IsSuggested)
-                .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
+            return items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
-        public static bool IsSuggested(ShortcutItem item)
+        public static bool IsSuggestedFg(ShortcutItem item)
         {
-            var name = item.Name;
             var target = item.Target ?? "";
-            if (NeverSuggestedParts.Any(p => name.Contains(p, StringComparison.OrdinalIgnoreCase)
-                                             || target.Contains(p, StringComparison.OrdinalIgnoreCase)))
+            if (IsNeverSuggested(item))
                 return false;
-            return SuggestedTargetParts.Any(p => target.Contains(p, StringComparison.OrdinalIgnoreCase))
-                || SuggestedNameParts.Any(p => name.Contains(p, StringComparison.OrdinalIgnoreCase));
+            return FgNameRegex.IsMatch(item.Name)
+                || FgTargetParts.Any(p => target.Contains(p, StringComparison.OrdinalIgnoreCase));
         }
+
+        public static bool IsSuggestedESeries(ShortcutItem item)
+        {
+            var target = item.Target ?? "";
+            if (IsNeverSuggested(item) || IsSuggestedFg(item))
+                return false;
+            return ESeriesTargetParts.Any(p => target.Contains(p, StringComparison.OrdinalIgnoreCase))
+                || ESeriesNameParts.Any(p => item.Name.Contains(p, StringComparison.OrdinalIgnoreCase));
+        }
+
+        static bool IsNeverSuggested(ShortcutItem item) =>
+            NeverSuggestedParts.Any(p => item.Name.Contains(p, StringComparison.OrdinalIgnoreCase)
+                                         || (item.Target ?? "").Contains(p, StringComparison.OrdinalIgnoreCase));
+
+        static bool IsOwnShortcut(string? target) =>
+            target != null && Path.GetFileName(target).Equals(OwnExeName, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
-        /// Brings the desktop in line with the wanted state: when <paramref name="hide"/> is true, the selected
-        /// shortcuts are moved away; every other shortcut moved away earlier is put back.
+        /// The shortcuts that should be hidden in the given mode: the E-series list in ISTA+ mode, the F/G list in
+        /// E-series mode (each only if its switch is on). Null for the partial state: then nothing is changed.
         /// </summary>
-        public static ShortcutSyncResult Sync(bool hide, IReadOnlyCollection<string> selectedKeys)
+        public static IReadOnlyCollection<string>? KeysToHide(SettingsData settings, ToolMode mode) => mode switch
         {
-            var selected = new HashSet<string>(selectedKeys, StringComparer.OrdinalIgnoreCase);
+            ToolMode.Ista => settings.HideShortcuts ? settings.ShortcutKeys : [],
+            ToolMode.ESeries => settings.HideFgShortcuts ? settings.FgShortcutKeys : [],
+            _ => null
+        };
+
+        /// <summary>Applies <see cref="KeysToHide"/> for the mode. Null if the partial state left everything as it is.</summary>
+        public static ShortcutSyncResult? ApplyForMode(SettingsData settings, ToolMode mode) =>
+            KeysToHide(settings, mode) is { } keys ? Sync(keys) : null;
+
+        /// <summary>
+        /// Brings the desktop in line with the wanted state: the given shortcuts are moved away,
+        /// every other shortcut moved away earlier is put back.
+        /// </summary>
+        public static ShortcutSyncResult Sync(IReadOnlyCollection<string> keysToHide)
+        {
+            var selected = new HashSet<string>(keysToHide, StringComparer.OrdinalIgnoreCase);
+            bool hide = selected.Count > 0;
             var manifest = LoadManifest();
             int hidden = 0, restored = 0, dropped = 0;
             var skipped = new List<string>();

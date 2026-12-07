@@ -61,6 +61,19 @@ namespace ESeriesSwitch.Services
             _ => InterfaceKind.Other
         };
 
+        /// <summary>True if EDIABAS is set to the ICOM. False also when EDIABAS.INI cannot be read.</summary>
+        public static bool IsIcomActive()
+        {
+            try
+            {
+                return Classify(ReadInterface()) == InterfaceKind.Icom;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         /// <summary>The current Interface value, or null if EDIABAS.INI or the line does not exist.</summary>
         public static string? ReadInterface() => IniFile.Read(IniPath, "Configuration", "Interface");
 

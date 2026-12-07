@@ -8,12 +8,27 @@
         mc:Ignorable="d"
         Title="E-Series ⇄ ISTA+ Switch"
         Icon="Assets/app.ico"
-        Width="600" SizeToContent="Height"
-        ResizeMode="CanMinimize"
+        Width="1120" SizeToContent="Height" MinWidth="560" MinHeight="420"
+        ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="CardHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="20,16"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+        </Style>
+    </Window.Resources>
+
     <!-- Scrolls when the window is capped to the screen height (small laptop screens) -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="28,24,28,24">
+    <StackPanel Margin="28,20,28,18">
 
         <!-- Header -->
         <Grid>
@@ -21,20 +36,22 @@
                 <ColumnDefinition/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="E-Series ⇄ ISTA+ Switch" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="E-Series ⇄ ISTA+ Switch" FontSize="26" FontWeight="SemiBold"/>
+                <TextBlock Margin="0,2,0,0" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="{Binding [Subtitle], Source={x:Static loc:Loc.Instance}}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,4,0,0">
                 <Button x:Name="EnglishButton" Content="EN" MinWidth="44" Padding="8,4" Click="English_Click"
                         ToolTip="English"/>
                 <Button x:Name="HungarianButton" Content="HU" MinWidth="44" Padding="8,4" Margin="6,0,0,0"
                         Click="Hungarian_Click" ToolTip="Magyar"/>
             </StackPanel>
         </Grid>
-        <TextBlock Margin="0,4,0,22" TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   Text="{Binding [Subtitle], Source={x:Static loc:Loc.Instance}}"/>
 
         <!-- Update available -->
-        <Border x:Name="UpdateBanner" Visibility="Collapsed" Margin="0,-8,0,16" Padding="14,10"
+        <Border x:Name="UpdateBanner" Visibility="Collapsed" Margin="0,14,0,0" Padding="14,10"
                 CornerRadius="6" BorderThickness="1"
                 Background="{StaticResource UpdateBackgroundBrush}"
                 BorderBrush="{StaticResource UpdateBorderBrush}">
@@ -52,259 +69,342 @@
             </Grid>
         </Border>
 
-        <!-- Status card -->
-        <Border CornerRadius="8" BorderThickness="1" Padding="0"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="6"/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
-                <Border x:Name="StatusStripe" CornerRadius="8,0,0,8" Background="{StaticResource MixedBrush}"/>
-
-                <StackPanel Grid.Column="1" Margin="20,18,20,18">
-                    <TextBlock FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{Binding [CurrentlyActive], Source={x:Static loc:Loc.Instance}}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <Ellipse x:Name="StatusDot" Width="14" Height="14" VerticalAlignment="Center"
-                                 Fill="{StaticResource MixedBrush}"/>
-                        <TextBlock x:Name="StatusTitle" Margin="10,0,0,0" FontSize="22" FontWeight="SemiBold"
-                                   VerticalAlignment="Center"
-                                   Text="{Binding [Loading], Source={x:Static loc:Loc.Instance}, Mode=OneTime}"/>
-                    </StackPanel>
-                    <TextBlock x:Name="StatusSubtitle" Margin="24,4,0,0" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-
-                    <Separator Margin="0,16,0,12"/>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Text="ediabas_config_dir" FontFamily="Consolas" Margin="0,0,16,6"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock x:Name="ConfigDirText" Grid.Column="1" FontFamily="Consolas"
-                                   TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
-
-                        <TextBlock Grid.Row="1" Text="PATH" FontFamily="Consolas" Margin="0,0,16,0"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock x:Name="PathText" Grid.Row="1" Grid.Column="1" FontFamily="Consolas"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </Grid>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- EDIABAS interface (EDIABAS.INI) -->
-        <Border x:Name="InterfaceCard" Margin="0,12,0,0" CornerRadius="8" BorderThickness="1" Padding="20,16"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <StackPanel>
-                <TextBlock FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="{Binding [InterfaceHeader], Source={x:Static loc:Loc.Instance}}"/>
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="InterfaceTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="InterfaceValue" Grid.Column="1" FontFamily="Consolas" FontSize="12"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                </Grid>
-
-                <!-- Interface choice: the active one is highlighted -->
-                <UniformGrid Rows="1" Margin="0,10,0,0">
-                    <Button x:Name="IcomButton" Margin="0,0,4,0" HorizontalAlignment="Stretch" Click="Interface_Click"
-                            Tag="Icom" Content="ICOM"/>
-                    <Button x:Name="EnetButton" Margin="4,0,4,0" HorizontalAlignment="Stretch" Click="Interface_Click"
-                            Tag="Enet" Content="ENET"/>
-                    <Button x:Name="KDcanButton" Margin="4,0,4,0" HorizontalAlignment="Stretch" Click="Interface_Click"
-                            Tag="KDcan" Content="K+DCAN"/>
-                    <Button x:Name="OfflineButton" Margin="4,0,0,0" HorizontalAlignment="Stretch" Click="Interface_Click"
-                            Tag="Offline" Content="{Binding [ButtonOffline], Source={x:Static loc:Loc.Instance}}"/>
-                </UniformGrid>
-
-                <TextBlock x:Name="LoadWin64Warning" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{StaticResource ESeriesBrush}" Visibility="Collapsed"/>
-
-                <!-- ENET: cable (ports 6811/6801) or ICOM Next (ports 50161/50160) -->
-                <Grid x:Name="EnetVariantRow" Margin="0,12,0,0" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock VerticalAlignment="Center" Margin="0,0,12,0"
-                               Text="{Binding [EnetVariantLabel], Source={x:Static loc:Loc.Instance}}"/>
-                    <UniformGrid Grid.Column="1" Rows="1">
-                        <Button x:Name="EnetCableButton" Margin="0,0,4,0" HorizontalAlignment="Stretch"
-                                Tag="Cable" Click="EnetVariant_Click"
-                                Content="{Binding [EnetCable], Source={x:Static loc:Loc.Instance}}"/>
-                        <Button x:Name="EnetIcomButton" Margin="4,0,0,0" HorizontalAlignment="Stretch"
-                                Tag="Icom" Click="EnetVariant_Click" Content="ICOM Next"/>
-                    </UniformGrid>
-                </Grid>
-                <TextBlock x:Name="EnetPortsText" Margin="0,4,0,0" FontFamily="Consolas" FontSize="12"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="Collapsed"/>
-
-                <!-- Address (ICOM IP / ENET RemoteHost / K+DCAN COM port), read from the INI every time -->
-                <Grid x:Name="HostRow" Margin="0,12,0,0" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="HostLabel" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <TextBox x:Name="HostBox" Grid.Column="1" FontFamily="Consolas" VerticalContentAlignment="Center"
-                             TextChanged="HostBox_TextChanged" KeyDown="HostBox_KeyDown"/>
-                    <Button x:Name="SaveHostButton" Grid.Column="2" Margin="8,0,0,0" MinWidth="80"
-                            Style="{DynamicResource AccentButtonStyle}" Click="SaveHost_Click"
-                            Content="{Binding [Save], Source={x:Static loc:Loc.Instance}}"/>
-                </Grid>
-                <TextBlock x:Name="HostStatus" Margin="0,6,0,0" FontSize="12" Visibility="Collapsed"/>
-                <TextBlock x:Name="InterfaceHint" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="12"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-
-                <!-- WinKFP / NFS: NFS.INI [INSTANZ] follows the EDIABAS interface -->
-                <StackPanel x:Name="NfsPanel" Visibility="Collapsed">
-                    <Separator Margin="0,12,0,10"/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                            <TextBlock FontWeight="SemiBold" Text="WinKFP / NFS"/>
-                            <TextBlock x:Name="NfsStatusText" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                            <TextBlock x:Name="NfsValueText" FontFamily="Consolas" FontSize="12" Margin="0,2,0,0"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        </StackPanel>
-                        <Button x:Name="NfsSyncButton" Grid.Column="1" MinWidth="90" VerticalAlignment="Center"
-                                Style="{DynamicResource AccentButtonStyle}" Click="NfsSync_Click"
-                                Content="{Binding [NfsSync], Source={x:Static loc:Loc.Instance}}"/>
-                    </Grid>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-
-        <!-- Warnings -->
-        <Border x:Name="WarningBox" Visibility="Collapsed" Margin="0,12,0,0" Padding="14,10"
-                CornerRadius="6" BorderThickness="1"
-                Background="{StaticResource WarningBackgroundBrush}"
-                BorderBrush="{StaticResource WarningBorderBrush}">
-            <TextBlock x:Name="WarningText" TextWrapping="Wrap"/>
-        </Border>
-
-        <!-- Switch buttons -->
-        <Button x:Name="ToESeriesButton" Margin="0,20,0,0" Height="48" FontSize="15"
-                HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}"
-                Content="{Binding [SwitchToESeries], Source={x:Static loc:Loc.Instance}}"
-                Click="ToESeries_Click"/>
-        <Button x:Name="ToIstaButton" Margin="0,10,0,0" Height="48" FontSize="15"
-                HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}"
-                Content="{Binding [SwitchToIsta], Source={x:Static loc:Loc.Instance}}"
-                Click="ToIsta_Click"/>
-
-        <!-- Restart banner -->
-        <Border x:Name="RebootBanner" Visibility="Collapsed" Margin="0,16,0,0" Padding="14,10"
-                CornerRadius="6" BorderThickness="1"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
-                           Text="{Binding [RebootRecommended], Source={x:Static loc:Loc.Instance}}"/>
-                <Button Grid.Column="1" Click="Reboot_Click"
-                        Content="{Binding [RestartNow], Source={x:Static loc:Loc.Instance}}"/>
-            </Grid>
-        </Border>
-
-        <!-- Desktop shortcuts: hide the selected E-series shortcuts while ISTA+ is active -->
-        <Border Margin="0,16,0,0" CornerRadius="8" BorderThickness="1" Padding="20,16"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <StackPanel>
-                <TextBlock FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="{Binding [ShortcutsHeader], Source={x:Static loc:Loc.Instance}}"/>
-                <CheckBox x:Name="ShortcutsToggle" Margin="0,8,0,0"
-                          Checked="ShortcutsToggle_Changed" Unchecked="ShortcutsToggle_Changed">
-                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
-                               Text="{Binding [ShortcutsToggle], Source={x:Static loc:Loc.Instance}}"/>
-                </CheckBox>
-                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="{Binding [ShortcutsHint], Source={x:Static loc:Loc.Instance}}"/>
-
-                <StackPanel x:Name="ShortcutsPanel" Visibility="Collapsed">
-                    <TextBlock x:Name="ShortcutsStatus" Margin="0,12,0,0" FontSize="12" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="ShortcutsWarning" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap"
-                               Foreground="{StaticResource ESeriesBrush}" Visibility="Collapsed"/>
-                    <!-- The list can be collapsed once it is set up; the state is remembered -->
-                    <Expander x:Name="ShortcutsExpander" Margin="0,10,0,0" HorizontalAlignment="Stretch"
-                              HorizontalContentAlignment="Stretch"
-                              Expanded="ShortcutsExpander_Changed" Collapsed="ShortcutsExpander_Changed">
-                        <Expander.Header>
-                            <TextBlock FontWeight="SemiBold"
-                                       Text="{Binding [ShortcutsChoose], Source={x:Static loc:Loc.Instance}}"/>
-                        </Expander.Header>
-                        <StackPanel Margin="0,8,0,0">
-                            <Button HorizontalAlignment="Right" Margin="0,0,0,6" Click="SelectSuggestedShortcuts_Click"
-                                    Content="{Binding [ShortcutsSelectSuggested], Source={x:Static loc:Loc.Instance}}"/>
-                            <Border CornerRadius="6" BorderThickness="1" Padding="10,6"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-                                <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
-                                    <StackPanel x:Name="ShortcutList"/>
-                                </ScrollViewer>
-                            </Border>
-                        </StackPanel>
-                    </Expander>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-
-        <!-- Footer -->
-        <Grid Margin="0,22,0,0">
+        <!-- Two columns on wide screens; the right column moves under the left one on narrow screens -->
+        <Grid x:Name="ColumnsGrid" Margin="0,18,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition/>
+                <ColumnDefinition x:Name="GapColumn" Width="20"/>
+                <ColumnDefinition x:Name="RightColumn"/>
             </Grid.ColumnDefinitions>
-            <Button Click="Refresh_Click"
-                    Content="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}"/>
-            <Button Grid.Column="1" Margin="8,0,0,0" Click="OpenBackups_Click"
-                    Content="{Binding [OpenBackups], Source={x:Static loc:Loc.Instance}}"/>
-            <Button Grid.Column="2" Margin="8,0,0,0" Click="About_Click"
-                    Content="{Binding [About], Source={x:Static loc:Loc.Instance}}"/>
-            <TextBlock x:Name="VersionText" Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
-                       FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ===================== Left: mode and interface ===================== -->
+            <StackPanel x:Name="LeftPanel">
+
+                <!-- Status card -->
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="StatusStripe" CornerRadius="8,0,0,8" Background="{StaticResource MixedBrush}"/>
+
+                        <StackPanel Grid.Column="1" Margin="20,16,20,16">
+                            <TextBlock Style="{StaticResource CardHeader}"
+                                       Text="{Binding [CurrentlyActive], Source={x:Static loc:Loc.Instance}}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Ellipse x:Name="StatusDot" Width="14" Height="14" VerticalAlignment="Center"
+                                         Fill="{StaticResource MixedBrush}"/>
+                                <TextBlock x:Name="StatusTitle" Margin="10,0,0,0" FontSize="22" FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding [Loading], Source={x:Static loc:Loc.Instance}, Mode=OneTime}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="StatusSubtitle" Margin="24,4,0,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+
+                            <Separator Margin="0,14,0,10"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="ediabas_config_dir" FontFamily="Consolas" Margin="0,0,16,6"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="ConfigDirText" Grid.Column="1" FontFamily="Consolas"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
+
+                                <TextBlock Grid.Row="1" Text="PATH" FontFamily="Consolas" Margin="0,0,16,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="PathText" Grid.Row="1" Grid.Column="1" FontFamily="Consolas"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Warnings -->
+                <Border x:Name="WarningBox" Visibility="Collapsed" Margin="0,12,0,0" Padding="14,10"
+                        CornerRadius="6" BorderThickness="1"
+                        Background="{StaticResource WarningBackgroundBrush}"
+                        BorderBrush="{StaticResource WarningBorderBrush}">
+                    <TextBlock x:Name="WarningText" TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Switch buttons -->
+                <Button x:Name="ToESeriesButton" Margin="0,12,0,0" Height="46" FontSize="15"
+                        HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}"
+                        Content="{Binding [SwitchToESeries], Source={x:Static loc:Loc.Instance}}"
+                        Click="ToESeries_Click"/>
+                <Button x:Name="ToIstaButton" Margin="0,12,0,0" Height="46" FontSize="15"
+                        HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}"
+                        Content="{Binding [SwitchToIsta], Source={x:Static loc:Loc.Instance}}"
+                        Click="ToIsta_Click"/>
+
+                <!-- Restart banner -->
+                <Border x:Name="RebootBanner" Visibility="Collapsed" Margin="0,12,0,0" Padding="14,10"
+                        CornerRadius="6" BorderThickness="1"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                                   Text="{Binding [RebootRecommended], Source={x:Static loc:Loc.Instance}}"/>
+                        <Button Grid.Column="1" Click="Reboot_Click"
+                                Content="{Binding [RestartNow], Source={x:Static loc:Loc.Instance}}"/>
+                    </Grid>
+                </Border>
+
+                <!-- EDIABAS interface (EDIABAS.INI) -->
+                <Border x:Name="InterfaceCard" Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardHeader}"
+                                   Text="{Binding [InterfaceHeader], Source={x:Static loc:Loc.Instance}}"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="InterfaceTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="InterfaceValue" Grid.Column="1" FontFamily="Consolas" FontSize="12"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </Grid>
+
+                        <!-- Interface choice: the active one is highlighted -->
+                        <UniformGrid Rows="1" Margin="0,10,0,0">
+                            <Button x:Name="IcomButton" Margin="0,0,4,0" HorizontalAlignment="Stretch" Click="Interface_Click"
+                                    Tag="Icom" Content="ICOM"/>
+                            <Button x:Name="EnetButton" Margin="4,0,4,0" HorizontalAlignment="Stretch" Click="Interface_Click"
+                                    Tag="Enet" Content="ENET"/>
+                            <Button x:Name="KDcanButton" Margin="4,0,4,0" HorizontalAlignment="Stretch" Click="Interface_Click"
+                                    Tag="KDcan" Content="K+DCAN"/>
+                            <Button x:Name="OfflineButton" Margin="4,0,0,0" HorizontalAlignment="Stretch" Click="Interface_Click"
+                                    Tag="Offline" Content="{Binding [ButtonOffline], Source={x:Static loc:Loc.Instance}}"/>
+                        </UniformGrid>
+
+                        <TextBlock x:Name="LoadWin64Warning" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{StaticResource ESeriesBrush}" Visibility="Collapsed"/>
+
+                        <!-- ENET: cable (ports 6811/6801) or ICOM Next (ports 50161/50160) -->
+                        <Grid x:Name="EnetVariantRow" Margin="0,12,0,0" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" Margin="0,0,12,0"
+                                       Text="{Binding [EnetVariantLabel], Source={x:Static loc:Loc.Instance}}"/>
+                            <UniformGrid Grid.Column="1" Rows="1">
+                                <Button x:Name="EnetCableButton" Margin="0,0,4,0" HorizontalAlignment="Stretch"
+                                        Tag="Cable" Click="EnetVariant_Click"
+                                        Content="{Binding [EnetCable], Source={x:Static loc:Loc.Instance}}"/>
+                                <Button x:Name="EnetIcomButton" Margin="4,0,0,0" HorizontalAlignment="Stretch"
+                                        Tag="Icom" Click="EnetVariant_Click" Content="ICOM Next"/>
+                            </UniformGrid>
+                        </Grid>
+                        <TextBlock x:Name="EnetPortsText" Margin="0,4,0,0" FontFamily="Consolas" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="Collapsed"/>
+
+                        <!-- Address (ICOM IP / ENET RemoteHost / K+DCAN COM port), read from the INI every time -->
+                        <Grid x:Name="HostRow" Margin="0,12,0,0" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="HostLabel" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBox x:Name="HostBox" Grid.Column="1" FontFamily="Consolas" VerticalContentAlignment="Center"
+                                     TextChanged="HostBox_TextChanged" KeyDown="HostBox_KeyDown"/>
+                            <Button x:Name="SaveHostButton" Grid.Column="2" Margin="8,0,0,0" MinWidth="80"
+                                    Style="{DynamicResource AccentButtonStyle}" Click="SaveHost_Click"
+                                    Content="{Binding [Save], Source={x:Static loc:Loc.Instance}}"/>
+                        </Grid>
+                        <TextBlock x:Name="HostStatus" Margin="0,6,0,0" FontSize="12" Visibility="Collapsed"/>
+                        <TextBlock x:Name="InterfaceHint" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+
+                        <!-- WinKFP / NFS: NFS.INI [INSTANZ] follows the EDIABAS interface -->
+                        <StackPanel x:Name="NfsPanel" Visibility="Collapsed">
+                            <Separator Margin="0,12,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock FontWeight="SemiBold" Text="WinKFP / NFS"/>
+                                    <TextBlock x:Name="NfsStatusText" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="NfsValueText" FontFamily="Consolas" FontSize="12" Margin="0,2,0,0"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                                <Button x:Name="NfsSyncButton" Grid.Column="1" MinWidth="90" VerticalAlignment="Center"
+                                        Style="{DynamicResource AccentButtonStyle}" Click="NfsSync_Click"
+                                        Content="{Binding [NfsSync], Source={x:Static loc:Loc.Instance}}"/>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ===================== Right: desktop shortcuts and quick switch ===================== -->
+            <StackPanel x:Name="RightPanel" Grid.Column="2">
+
+                <!-- Desktop shortcuts: hide the tools that do not work in the active mode -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardHeader}"
+                                   Text="{Binding [ShortcutsHeader], Source={x:Static loc:Loc.Instance}}"/>
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{Binding [ShortcutsHint], Source={x:Static loc:Loc.Instance}}"/>
+                        <TextBlock x:Name="ShortcutsWarning" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{StaticResource ESeriesBrush}" Visibility="Collapsed"/>
+
+                        <!-- E-series list: hidden in ISTA+ mode -->
+                        <Border Margin="0,12,0,0" CornerRadius="6" BorderThickness="3,0,0,0" Padding="12,4,0,4"
+                                BorderBrush="{StaticResource ESeriesBrush}">
+                            <StackPanel>
+                                <CheckBox x:Name="ShortcutsToggle" Tag="E"
+                                          Checked="ShortcutsToggle_Changed" Unchecked="ShortcutsToggle_Changed">
+                                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
+                                               Text="{Binding [ShortcutsToggle], Source={x:Static loc:Loc.Instance}}"/>
+                                </CheckBox>
+                                <StackPanel x:Name="ShortcutsPanel" Visibility="Collapsed">
+                                    <TextBlock x:Name="ShortcutsStatus" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"/>
+                                    <Expander x:Name="ShortcutsExpander" Tag="E" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                              HorizontalContentAlignment="Stretch"
+                                              Expanded="ShortcutsExpander_Changed" Collapsed="ShortcutsExpander_Changed">
+                                        <Expander.Header>
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Text="{Binding [ShortcutsChoose], Source={x:Static loc:Loc.Instance}}"/>
+                                        </Expander.Header>
+                                        <StackPanel Margin="0,8,0,0">
+                                            <Button HorizontalAlignment="Right" Margin="0,0,0,6" Tag="E"
+                                                    Click="SelectSuggestedShortcuts_Click"
+                                                    Content="{Binding [ShortcutsSelectSuggested], Source={x:Static loc:Loc.Instance}}"/>
+                                            <Border CornerRadius="6" BorderThickness="1" Padding="10,6"
+                                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                                                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                                    <StackPanel x:Name="ShortcutList"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </StackPanel>
+                                    </Expander>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- F/G list: hidden in E-series mode -->
+                        <Border Margin="0,12,0,0" CornerRadius="6" BorderThickness="3,0,0,0" Padding="12,4,0,4"
+                                BorderBrush="{StaticResource IstaBrush}">
+                            <StackPanel>
+                                <CheckBox x:Name="FgShortcutsToggle" Tag="Fg"
+                                          Checked="ShortcutsToggle_Changed" Unchecked="ShortcutsToggle_Changed">
+                                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
+                                               Text="{Binding [FgShortcutsToggle], Source={x:Static loc:Loc.Instance}}"/>
+                                </CheckBox>
+                                <StackPanel x:Name="FgShortcutsPanel" Visibility="Collapsed">
+                                    <TextBlock x:Name="FgShortcutsStatus" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"/>
+                                    <Expander x:Name="FgShortcutsExpander" Tag="Fg" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                              HorizontalContentAlignment="Stretch"
+                                              Expanded="ShortcutsExpander_Changed" Collapsed="ShortcutsExpander_Changed">
+                                        <Expander.Header>
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Text="{Binding [FgShortcutsChoose], Source={x:Static loc:Loc.Instance}}"/>
+                                        </Expander.Header>
+                                        <StackPanel Margin="0,8,0,0">
+                                            <Button HorizontalAlignment="Right" Margin="0,0,0,6" Tag="Fg"
+                                                    Click="SelectSuggestedShortcuts_Click"
+                                                    Content="{Binding [ShortcutsSelectSuggested], Source={x:Static loc:Loc.Instance}}"/>
+                                            <Border CornerRadius="6" BorderThickness="1" Padding="10,6"
+                                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                                                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                                    <StackPanel x:Name="FgShortcutList"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </StackPanel>
+                                    </Expander>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Quick switch without opening the window -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardHeader}"
+                                   Text="{Binding [QuickHeader], Source={x:Static loc:Loc.Instance}}"/>
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="{Binding [QuickIntro], Source={x:Static loc:Loc.Instance}}"/>
+                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{Binding [QuickTaskbar], Source={x:Static loc:Loc.Instance}}"/>
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{Binding [QuickShortcutText], Source={x:Static loc:Loc.Instance}}"/>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="QuickStatus" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12"
+                                       Margin="0,0,12,0"/>
+                            <Button x:Name="QuickCreateButton" Grid.Column="1" Style="{DynamicResource AccentButtonStyle}"
+                                    Click="CreateQuickShortcut_Click"/>
+                        </Grid>
+                        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" FontSize="11"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                   Text="{Binding [QuickUac], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Grid>
 
-        <!-- Branding -->
-        <Separator Margin="0,18,0,10"/>
-        <TextBlock HorizontalAlignment="Center" FontSize="12"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-            <Run Text="{Binding [MadeBy], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"/>
-            <Run Text="BimmerDock" FontWeight="SemiBold"/>
-            <Run Text="·"/>
-            <Hyperlink NavigateUri="https://bimmerdock.com" RequestNavigate="Link_RequestNavigate">bimmerdock.com</Hyperlink>
-            <Run Text="·"/>
-            <Hyperlink NavigateUri="https://github.com/BimmerDock/ESeriesSwitch" RequestNavigate="Link_RequestNavigate">GitHub</Hyperlink>
-        </TextBlock>
+        <!-- Footer (the branding line moves under the buttons on narrow screens) -->
+        <Grid Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Button Click="Refresh_Click"
+                        Content="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}"/>
+                <Button Margin="8,0,0,0" Click="OpenBackups_Click"
+                        Content="{Binding [OpenBackups], Source={x:Static loc:Loc.Instance}}"/>
+                <Button Margin="8,0,0,0" Click="About_Click"
+                        Content="{Binding [About], Source={x:Static loc:Loc.Instance}}"/>
+            </StackPanel>
+            <TextBlock x:Name="BrandingText" Grid.Column="2" VerticalAlignment="Center" FontSize="12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                <Run Text="{Binding [MadeBy], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"/>
+                <Run Text="BimmerDock" FontWeight="SemiBold"/>
+                <Run Text="·"/>
+                <Hyperlink NavigateUri="https://bimmerdock.com" RequestNavigate="Link_RequestNavigate">bimmerdock.com</Hyperlink>
+                <Run Text="·"/>
+                <Hyperlink NavigateUri="https://github.com/BimmerDock/ESeriesSwitch" RequestNavigate="Link_RequestNavigate">GitHub</Hyperlink>
+                <Run Text="   "/>
+                <Run x:Name="VersionRun" Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
+            </TextBlock>
+        </Grid>
     </StackPanel>
     </ScrollViewer>
 </Window>

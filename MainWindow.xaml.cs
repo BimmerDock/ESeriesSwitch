@@ -19,8 +19,11 @@ namespace ESeriesSwitch
         {
             Loc.Instance.SetLanguage(AppSettings.LoadLanguage());
             InitializeComponent();
-            VersionText.Text = "v" + AppInfo.VersionText;
+            VersionRun.Text = "v" + AppInfo.VersionText;
             SizeChanged += (_, _) => FitToScreen();
+            // The window opens sized to its content, then keeps that size: expanding a list scrolls inside the
+            // window instead of making the whole window grow and jump (it can still be resized by hand)
+            ContentRendered += (_, _) => SizeToContent = SizeToContent.Manual;
             Loaded += async (_, _) =>
             {
                 FitToScreen();
@@ -35,7 +38,30 @@ namespace ESeriesSwitch
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
+            ApplyLayout();
             FitToScreen();
+        }
+
+        // Two columns side by side when the screen is wide enough, otherwise the right column goes under the left one
+        void ApplyLayout()
+        {
+            const double twoColumnWidth = 1120, oneColumnWidth = 640;
+            var area = GetWorkArea();
+            bool twoColumns = area.Width >= twoColumnWidth + 40;
+
+            GapColumn.Width = new GridLength(twoColumns ? 20 : 0);
+            RightColumn.Width = twoColumns ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            Grid.SetRow(RightPanel, twoColumns ? 0 : 1);
+            Grid.SetColumn(RightPanel, twoColumns ? 2 : 0);
+            RightPanel.Margin = new Thickness(0, twoColumns ? 0 : 16, 0, 0);
+
+            Grid.SetRow(BrandingText, twoColumns ? 0 : 1);
+            Grid.SetColumn(BrandingText, twoColumns ? 2 : 0);
+            Grid.SetColumnSpan(BrandingText, twoColumns ? 1 : 3);
+            BrandingText.Margin = new Thickness(0, twoColumns ? 0 : 12, 0, 0);
+
+            Width = Math.Min(twoColumns ? twoColumnWidth : oneColumnWidth, area.Width);
+            Left = area.Left + (area.Width - Width) / 2;
         }
 
         void FitToScreen()
@@ -69,9 +95,11 @@ namespace ESeriesSwitch
                     toWpf.Transform(new Point(info.rcWork.Right, info.rcWork.Bottom)));
             }
 #if DEBUG
-            // Test hook: simulate a small screen, e.g. set ESS_TEST_SCREEN_HEIGHT=700
+            // Test hook: simulate a small screen, e.g. set ESS_TEST_SCREEN_HEIGHT=700 / ESS_TEST_SCREEN_WIDTH=1024
             if (double.TryParse(Environment.GetEnvironmentVariable("ESS_TEST_SCREEN_HEIGHT"), out var testHeight))
                 area = new Rect(area.X, area.Y, area.Width, Math.Min(area.Height, testHeight));
+            if (double.TryParse(Environment.GetEnvironmentVariable("ESS_TEST_SCREEN_WIDTH"), out var testWidth))
+                area = new Rect(area.X, area.Y, Math.Min(area.Width, testWidth), area.Height);
 #endif
             return area;
         }
@@ -160,6 +188,7 @@ namespace ESeriesSwitch
             _mode = status.Mode;
             SyncShortcuts();
             RefreshShortcuts();
+            RefreshQuickSwitch();
         }
 
         SettingsData _settings = AppSettings.Load();
@@ -167,17 +196,16 @@ namespace ESeriesSwitch
         bool _updatingShortcutsUi;
         string? _shortcutsWarning;
 
-        // Desktop shortcuts: hidden only while the feature is on AND ISTA+ mode is active; otherwise all are put back.
-        // A partial state changes nothing.
+        // E-series list: hidden in ISTA+ mode. F/G list: hidden in E-series mode. The partial state changes nothing.
         void SyncShortcuts()
         {
-            if (_mode is null or ToolMode.Mixed)
+            if (_mode is not { } mode)
                 return;
-
-            bool hide = _settings.HideShortcuts && _mode == ToolMode.Ista;
             try
             {
-                var result = DesktopShortcuts.Sync(hide, _settings.ShortcutKeys);
+                var result = DesktopShortcuts.ApplyForMode(_settings, mode);
+                if (result == null)
+                    return;
                 var messages = new List<string>();
                 if (result.Skipped.Count > 0)
                     messages.Add(Loc.T("ShortcutsSkipped", string.Join(", ", result.Skipped), DesktopShortcuts.StoreDir));
@@ -191,40 +219,70 @@ namespace ESeriesSwitch
             }
         }
 
+        // The two shortcut lists share their code: E-series ("E") and F/G-series ("Fg")
+        sealed record ShortcutSection(bool IsFg, CheckBox Toggle, StackPanel Panel, TextBlock Status, Expander Expander, StackPanel List);
+
+        ShortcutSection Section(bool isFg) => isFg
+            ? new(true, FgShortcutsToggle, FgShortcutsPanel, FgShortcutsStatus, FgShortcutsExpander, FgShortcutList)
+            : new(false, ShortcutsToggle, ShortcutsPanel, ShortcutsStatus, ShortcutsExpander, ShortcutList);
+
+        static bool IsFgSender(object sender) => (string)((FrameworkElement)sender).Tag == "Fg";
+
+        bool ListEnabled(bool isFg) => isFg ? _settings.HideFgShortcuts : _settings.HideShortcuts;
+
+        List<string> ListKeys(bool isFg) => isFg ? _settings.FgShortcutKeys : _settings.ShortcutKeys;
+
+        static Func<ShortcutItem, bool> Suggested(bool isFg) =>
+            isFg ? DesktopShortcuts.IsSuggestedFg : DesktopShortcuts.IsSuggestedESeries;
+
         void RefreshShortcuts()
         {
-            _updatingShortcutsUi = true;
-            ShortcutsToggle.IsChecked = _settings.HideShortcuts;
-            ShortcutsExpander.IsExpanded = _settings.ShortcutListExpanded;
-            _updatingShortcutsUi = false;
-
-            ShortcutsPanel.Visibility = _settings.HideShortcuts ? Visibility.Visible : Visibility.Collapsed;
-            if (!_settings.HideShortcuts)
-                return;
-
-            var items = DesktopShortcuts.List();
-            var selected = new HashSet<string>(_settings.ShortcutKeys, StringComparer.OrdinalIgnoreCase);
-            int count = items.Count(i => selected.Contains(i.Key));
-            ShortcutsStatus.Text = Loc.T(_mode switch
-            {
-                ToolMode.Ista => "ShortcutsStatusIsta",
-                ToolMode.ESeries => "ShortcutsStatusESeries",
-                _ => "ShortcutsStatusMixed"
-            }, count);
-
             ShortcutsWarning.Text = _shortcutsWarning ?? "";
             ShortcutsWarning.Visibility = _shortcutsWarning != null ? Visibility.Visible : Visibility.Collapsed;
 
+            List<ShortcutItem>? items = null; // read once for both lists
+            foreach (var isFg in new[] { false, true })
+            {
+                var section = Section(isFg);
+                _updatingShortcutsUi = true;
+                section.Toggle.IsChecked = ListEnabled(isFg);
+                section.Expander.IsExpanded = isFg ? _settings.FgShortcutListExpanded : _settings.ShortcutListExpanded;
+                _updatingShortcutsUi = false;
+
+                section.Panel.Visibility = ListEnabled(isFg) ? Visibility.Visible : Visibility.Collapsed;
+                if (ListEnabled(isFg))
+                    FillSection(section, items ??= DesktopShortcuts.List());
+            }
+        }
+
+        void FillSection(ShortcutSection section, List<ShortcutItem> items)
+        {
+            var mine = new HashSet<string>(ListKeys(section.IsFg), StringComparer.OrdinalIgnoreCase);
+            var other = new HashSet<string>(ListKeys(!section.IsFg), StringComparer.OrdinalIgnoreCase);
+
+            int count = items.Count(i => mine.Contains(i.Key));
+            section.Status.Text = Loc.T((section.IsFg, _mode) switch
+            {
+                (false, ToolMode.Ista) => "ShortcutsStatusIsta",
+                (false, ToolMode.ESeries) => "ShortcutsStatusESeries",
+                (true, ToolMode.ESeries) => "FgShortcutsStatusESeries",
+                (true, ToolMode.Ista) => "FgShortcutsStatusIsta",
+                _ => "ShortcutsStatusMixed"
+            }, count);
+
             var secondary = (Brush)FindResource("TextFillColorSecondaryBrush");
             var hiddenBrush = (Brush)FindResource("ESeriesBrush");
-            ShortcutList.Children.Clear();
+            section.List.Children.Clear();
             if (items.Count == 0)
-                ShortcutList.Children.Add(new TextBlock { Text = Loc.T("ShortcutsNone"), Foreground = secondary, Margin = new Thickness(0, 4, 0, 4) });
+                section.List.Children.Add(new TextBlock { Text = Loc.T("ShortcutsNone"), Foreground = secondary, Margin = new Thickness(0, 4, 0, 4) });
 
-            foreach (var item in items)
+            // The suggested tools of this list come first (the sort keeps the alphabetical order within each group)
+            foreach (var item in items.OrderByDescending(Suggested(section.IsFg)))
             {
+                bool inOther = other.Contains(item.Key);
                 var detail = Loc.T(item.Location == DesktopLocation.User ? "ShortcutUserDesktop" : "ShortcutPublicDesktop")
-                    + "  ·  " + Loc.T(item.IsHidden ? "ShortcutHidden" : "ShortcutVisible");
+                    + "  ·  " + Loc.T(item.IsHidden ? "ShortcutHidden" : "ShortcutVisible")
+                    + (inOther ? "  ·  " + Loc.T("ShortcutInOtherList") : "");
                 var content = new StackPanel();
                 content.Children.Add(new TextBlock { Text = item.Name });
                 content.Children.Add(new TextBlock
@@ -234,17 +292,19 @@ namespace ESeriesSwitch
                     Foreground = item.IsHidden ? hiddenBrush : secondary
                 });
 
+                // A shortcut belongs to one list only: in the other list it is shown, but cannot be ticked
                 var box = new CheckBox
                 {
                     Content = content,
-                    Tag = item.Key,
-                    IsChecked = selected.Contains(item.Key),
+                    Tag = (item.Key, section.IsFg),
+                    IsChecked = mine.Contains(item.Key),
+                    IsEnabled = !inOther,
                     ToolTip = item.Target,
                     Margin = new Thickness(0, 2, 0, 2)
                 };
                 box.Checked += ShortcutItem_Changed;
                 box.Unchecked += ShortcutItem_Changed;
-                ShortcutList.Children.Add(box);
+                section.List.Children.Add(box);
             }
         }
 
@@ -253,31 +313,47 @@ namespace ESeriesSwitch
             if (_updatingShortcutsUi)
                 return;
 
-            _settings.HideShortcuts = ShortcutsToggle.IsChecked == true;
-            // First time on: preselect the shortcuts of the E-series tools
-            if (_settings.HideShortcuts && _settings.ShortcutKeys.Count == 0)
-                _settings.ShortcutKeys = DesktopShortcuts.List().Where(DesktopShortcuts.IsSuggested).Select(i => i.Key).ToList();
+            bool isFg = IsFgSender(sender);
+            bool on = ((CheckBox)sender).IsChecked == true;
+            if (isFg)
+                _settings.HideFgShortcuts = on;
+            else
+                _settings.HideShortcuts = on;
+
+            // First time on: preselect the suggested tools of this list
+            if (on && ListKeys(isFg).Count == 0)
+                AddSuggested(isFg);
             AppSettings.Save(_settings);
 
             SyncShortcuts();
             RefreshShortcuts();
         }
 
+        // Adds the suggested tools to the list; never unselects anything and never takes a shortcut of the other list
+        void AddSuggested(bool isFg)
+        {
+            var keys = ListKeys(isFg);
+            var taken = new HashSet<string>(keys.Concat(ListKeys(!isFg)), StringComparer.OrdinalIgnoreCase);
+            foreach (var item in DesktopShortcuts.List().Where(Suggested(isFg)))
+                if (taken.Add(item.Key))
+                    keys.Add(item.Key);
+        }
+
         void ShortcutsExpander_Changed(object sender, RoutedEventArgs e)
         {
             if (_updatingShortcutsUi)
                 return;
-            _settings.ShortcutListExpanded = ShortcutsExpander.IsExpanded;
+            var expander = (Expander)sender;
+            if (IsFgSender(sender))
+                _settings.FgShortcutListExpanded = expander.IsExpanded;
+            else
+                _settings.ShortcutListExpanded = expander.IsExpanded;
             AppSettings.Save(_settings);
         }
 
-        // Adds the suggested E-series shortcuts to the selection (nothing is unselected)
         void SelectSuggestedShortcuts_Click(object sender, RoutedEventArgs e)
         {
-            var selected = new HashSet<string>(_settings.ShortcutKeys, StringComparer.OrdinalIgnoreCase);
-            foreach (var item in DesktopShortcuts.List().Where(DesktopShortcuts.IsSuggested))
-                if (selected.Add(item.Key))
-                    _settings.ShortcutKeys.Add(item.Key);
+            AddSuggested(IsFgSender(sender));
             AppSettings.Save(_settings);
 
             SyncShortcuts();
@@ -287,14 +363,36 @@ namespace ESeriesSwitch
         void ShortcutItem_Changed(object sender, RoutedEventArgs e)
         {
             var box = (CheckBox)sender;
-            var key = (string)box.Tag;
-            _settings.ShortcutKeys.RemoveAll(k => k.Equals(key, StringComparison.OrdinalIgnoreCase));
-            if (box.IsChecked == true)
-                _settings.ShortcutKeys.Add(key);
+            var (key, isFg) = ((string, bool))box.Tag;
+            var keys = ListKeys(isFg);
+            keys.RemoveAll(k => k.Equals(key, StringComparison.OrdinalIgnoreCase));
+            if (box.IsChecked == true && !ListKeys(!isFg).Contains(key, StringComparer.OrdinalIgnoreCase))
+                keys.Add(key);
             AppSettings.Save(_settings);
 
             SyncShortcuts();
             RefreshShortcuts();
+        }
+
+        void RefreshQuickSwitch()
+        {
+            bool exists = QuickSwitch.DesktopShortcutExists;
+            QuickStatus.Text = exists ? Loc.T("QuickExists", QuickSwitch.Hotkey) : Loc.T("QuickMissing");
+            QuickStatus.Foreground = (Brush)FindResource(exists ? "IstaBrush" : "TextFillColorSecondaryBrush");
+            QuickCreateButton.Content = Loc.T(exists ? "QuickRecreate" : "QuickCreate");
+        }
+
+        void CreateQuickShortcut_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                QuickSwitch.CreateDesktopShortcut();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, Loc.T("ErrCreateShortcut", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            RefreshQuickSwitch();
         }
 
         InterfaceKind _interfaceKind = InterfaceKind.Other;
@@ -626,6 +724,7 @@ namespace ESeriesSwitch
             Loc.Instance.SetLanguage(language);
             _settings.Language = language.ToString();
             AppSettings.Save(_settings);
+            QuickSwitch.ConfigureJumpList(Application.Current);
             RefreshStatus();
         }
 
@@ -659,24 +758,12 @@ namespace ESeriesSwitch
             RebootBanner.Visibility = Visibility.Visible;
 
             var modeName = Loc.T(target == ToolMode.ESeries ? "SwitchedESeries" : "SwitchedIsta");
-            var icomNote = target == ToolMode.ESeries && IsIcomInterface() ? Loc.T("IcomNote") : "";
+            var icomNote = target == ToolMode.ESeries && EdiabasConfig.IsIcomActive() ? Loc.T("IcomNote") : "";
             var answer = MessageBox.Show(this, Loc.T("SwitchSuccess", modeName, icomNote),
                 Title, MessageBoxButton.YesNo, MessageBoxImage.Question);
 
             if (answer == MessageBoxResult.Yes)
                 Restart();
-        }
-
-        static bool IsIcomInterface()
-        {
-            try
-            {
-                return string.Equals(EdiabasConfig.ReadInterface(), EdiabasConfig.IcomInterface, StringComparison.OrdinalIgnoreCase);
-            }
-            catch
-            {
-                return false;
-            }
         }
 
         void Reboot_Click(object sender, RoutedEventArgs e)

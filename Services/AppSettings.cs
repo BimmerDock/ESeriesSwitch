@@ -9,14 +9,22 @@ namespace ESeriesSwitch.Services
     {
         public string? Language { get; set; }
 
-        /// <summary>Hide the selected desktop shortcuts while ISTA+ mode is active.</summary>
+        /// <summary>Hide the selected E-series shortcuts while ISTA+ mode is active.</summary>
         public bool HideShortcuts { get; set; }
 
-        /// <summary>Selected shortcuts, as keys from <see cref="DesktopShortcuts.KeyOf"/>.</summary>
+        /// <summary>Selected E-series shortcuts, as keys from <see cref="DesktopShortcuts.KeyOf"/>.</summary>
         public List<string> ShortcutKeys { get; set; } = [];
 
-        /// <summary>Whether the shortcut list is expanded. Expanded until the user collapses it.</summary>
+        /// <summary>Whether the E-series shortcut list is expanded. Expanded until the user collapses it.</summary>
         public bool ShortcutListExpanded { get; set; } = true;
+
+        /// <summary>Hide the selected F/G-series shortcuts (ISTA+, E-Sys …) while E-series mode is active.</summary>
+        public bool HideFgShortcuts { get; set; }
+
+        /// <summary>Selected F/G-series shortcuts. A shortcut is never in both lists.</summary>
+        public List<string> FgShortcutKeys { get; set; } = [];
+
+        public bool FgShortcutListExpanded { get; set; } = true;
     }
 
     /// <summary>
@@ -31,16 +39,21 @@ namespace ESeriesSwitch.Services
 
         public static SettingsData Load()
         {
+            var data = new SettingsData();
             try
             {
                 if (File.Exists(FilePath))
-                    return JsonSerializer.Deserialize<SettingsData>(File.ReadAllText(FilePath)) ?? new SettingsData();
+                    data = JsonSerializer.Deserialize<SettingsData>(File.ReadAllText(FilePath)) ?? data;
             }
             catch
             {
                 // A corrupt settings file must never stop the app from starting
             }
-            return new SettingsData();
+
+            // A shortcut belongs to one list only; the E-series list wins if a file was edited by hand
+            var eSeries = new HashSet<string>(data.ShortcutKeys, StringComparer.OrdinalIgnoreCase);
+            data.FgShortcutKeys.RemoveAll(eSeries.Contains);
+            return data;
         }
 
         public static void Save(SettingsData data)

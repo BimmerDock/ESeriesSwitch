@@ -51,7 +51,9 @@ So the legacy tools only work **with** the environment variables, and ISTA+ only
 - **EDIABAS interface selection** (ICOM, ENET, K+DCAN or Offline), with the ICOM IP, the ENET address and the K+DCAN COM port editable in the app.
 - **WinKFP / NFS**: `NFS.INI` automatically uses the same interface as EDIABAS, so NFS starts without an OPPS ([details below](#winkfp--nfs)). Offline avoids the `NET-0009: TIMEOUT` error when no ICOM is connected ([details below](#ediabas-interface-icom--enet--kdcan--offline)).
 - **Restart offer** after switching.
-- **Desktop shortcuts** (optional): the E-series shortcuts disappear from the desktop while ISTA+ is active, so you can see the mode at a glance ([details below](#desktop-shortcuts-optional)).
+- **Desktop shortcuts** (optional): the E-series shortcuts disappear while ISTA+ is active, and the F/G-series ones (ISTA+, E-Sys) while E-series mode is, so you can see the mode at a glance ([details below](#desktop-shortcuts-optional)).
+- **Quick switch** without opening the window: taskbar right-click menu, or a desktop shortcut with the Ctrl+Alt+S hotkey ([details below](#quick-switch)).
+- **Wide two-column layout**, which falls back to one column on small screens. The window keeps its size when you expand a list and can be resized.
 - **Warnings** if the EDIABAS folder is missing or if user-level variables could override the system ones.
 - **English and Hungarian** user interface, switchable at any time.
 - **Update notification**: on startup the app checks GitHub for a newer release and shows a *Download* button if there is one.
@@ -175,14 +177,30 @@ Interface_3=
 
 ## Desktop shortcuts (optional)
 
-To see at a glance which mode is active, the app can hide the E-series shortcuts from the desktop while ISTA+ is active. The feature is **off by default**. Turn it on in the *Desktop shortcuts* card:
+To see at a glance which mode is active, the app can hide the shortcuts of the tools that do not work in the current mode. This way you cannot start ISTA+ by mistake while E-series mode is active, or INPA while ISTA+ is. There are two lists, each with its own switch, both **off by default**:
 
-- The card lists every shortcut (`.lnk`, `.url`) on **your desktop** and on the **Public desktop**, each with a checkbox. Once it is set up, collapse the list; the app remembers that.
-- When you first turn it on, the app preselects the shortcuts of the E-series tools: anything installed under `EC-APPS` or pointing into the `INPA`, `NCSEXPER`, `NFS` or `EDIABAS` folders, or named like INPA, Tool32, NCS, WinKFP, NFS or EDIABAS. **ITool Radar and ISTA are never preselected**, because you need them in ISTA+ mode too. Change the selection as you like. **Select suggested** adds the suggested ones to your selection at any time.
-- **ISTA+ mode:** the selected shortcuts disappear from the desktop. **E-series mode:** they come back **to the same place on the desktop**. The app remembers each icon's position when it hides it (Windows itself would put restored icons into the first free slot). Unticking a shortcut, or turning the feature off, puts it back immediately.
+| List | Hidden in | Preselected when you turn it on |
+|---|---|---|
+| **E-series shortcuts** | ISTA+ mode | Anything installed under `EC-APPS` or pointing into the `INPA`, `NCSEXPER`, `NFS` or `EDIABAS` folders, or named like INPA, Tool32, NCS, WinKFP, NFS, EDIABAS |
+| **F/G-series shortcuts** | E-series mode | ISTA+ / Rheingold, BMW Group ISTA AOS Launcher, E-Sys, ESysUltra, BimmerUtility |
+
+- Each list shows every shortcut (`.lnk`, `.url`) on **your desktop** and on the **Public desktop**, with a checkbox. Once a list is set up, collapse it; the app remembers that.
+- **A shortcut belongs to one list only.** In the other list it is greyed out and marked *in the other list*.
+- **ITool Radar is never preselected**, because you need it in both modes. The app's own quick-switch shortcut is never listed. **Select suggested** adds the suggested ones to a list at any time.
+- Hidden shortcuts come back **to the same place on the desktop**: the app remembers each icon's position when it hides it (Windows itself would put restored icons into the first free slot). Unticking a shortcut, or turning a list off, puts it back immediately.
 - **Nothing is deleted.** Hidden shortcuts are moved to `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` and moved back to exactly where they came from (`manifest.json` in that folder records every move).
 - If a shortcut with the same name is already back on the desktop, the app never overwrites it. It keeps the hidden copy and tells you.
 - In the *partial* state nothing is changed.
+
+## Quick switch
+
+Once everything is set up, you can switch without opening the window:
+
+- **Taskbar:** pin the app to the taskbar (or Start), then right-click its icon and choose **Switch to E-series tools** or **Switch to factory ISTA+**.
+- **Desktop shortcut:** click **Create shortcut** in the *Quick switch* card. The shortcut `E-Series - ISTA+ Switch` on your desktop toggles between the two modes with a double-click, and with the **Ctrl+Alt+S** hotkey. If you move the exe, click **Update shortcut**.
+- **Command line:** `ESeriesSwitch.exe --eseries`, `--ista` or `--toggle`.
+
+A quick switch does the same as the window: it switches the mode, hides or restores the desktop shortcuts, then offers a restart. Toggling from the *partial* state opens the window instead, so you can decide. Windows asks for administrator permission (UAC) every time, because the system environment variables change.
 
 ## What the app changes and what it does not
 
@@ -192,11 +210,13 @@ To see at a glance which mode is active, the app can hide the E-series shortcuts
 - the `Interface` and `LoadWin64` lines in `EDIABAS.INI`, **only** when you click an interface button
 - the ENET ports in `EDIABAS.INI` (`[XEthernet] ControlPort` / `DiagnosticPort`), **only** when you choose *ENET cable* or *ICOM Next*
 - the `Interface` and `Interface_1` … `Interface_3` lines in `NFS.INI` (`[INSTANZ]`), **only** when you choose an interface or click *Sync*
-- the position of the desktop shortcuts you selected, **only** if you turned on *Desktop shortcuts* (moved to `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` and back)
+- the position of the desktop shortcuts you selected, **only** if you turned on a *Desktop shortcuts* list (moved to `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` and back)
 - the ICOM address in `Rplus.ini` (`[ICOM_P] RemoteHost`), the ENET address in `EDIABAS.INI` (`[XEthernet] RemoteHost`) or the K+DCAN COM port in `obd.ini` (`[OBD] Port`), **only** when you click *Save*
 
 **Creates:**
 - backup files, `settings.json` (language and shortcut selection) and the `HiddenShortcuts` folder in `C:\ProgramData\ESeriesSwitch\`
+- the `E-Series - ISTA+ Switch` shortcut on your desktop, **only** when you click *Create shortcut*
+- the two entries of the taskbar right-click menu (Windows jump list)
 
 **Never touches:**
 - user-level environment variables (it only reads them and warns you)
@@ -269,6 +289,10 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
+- **1.6.0**
+  - Second shortcut list: hide the F/G-series shortcuts (ISTA+, E-Sys) in E-series mode; a shortcut can only be in one list
+  - Quick switch without opening the window: taskbar jump list, desktop shortcut with Ctrl+Alt+S, command-line arguments
+  - Wide two-column layout with a one-column fallback; the window no longer grows and jumps when a list is expanded, and it can be resized
 - **1.5.0**: optional *Desktop shortcuts* feature: hides the selected E-series shortcuts from the desktop while ISTA+ is active and puts them back in E-series mode, at their original icon positions
 - **1.4.1**: fix: on small / scaled laptop screens the window no longer extends beyond the screen. It is capped to the screen height, keeps its title bar visible, and the content scrolls
 - **1.4.0**
