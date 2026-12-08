@@ -28,6 +28,9 @@ namespace ESeriesSwitch
             {
                 FitToScreen();
                 RefreshStatus();
+                // The ESeries Link's state file: the ICOM card follows it live
+                _linkWatcher = new BimmerDock.Shared.LinkStateWatcher();
+                _linkWatcher.Changed += state => Dispatcher.BeginInvoke(() => OnLinkState(state));
                 _update = await UpdateChecker.CheckAsync();
                 ShowUpdate();
             };
@@ -153,7 +156,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrReadEnv", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrReadEnv", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -215,7 +218,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                _shortcutsWarning = Loc.T("ShortcutsError", ex.Message);
+                _shortcutsWarning = Loc.T("ShortcutsError", Loc.Error(ex));
             }
         }
 
@@ -390,13 +393,90 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrCreateShortcut", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrCreateShortcut", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshQuickSwitch();
         }
 
         InterfaceKind _interfaceKind = InterfaceKind.Other;
         string _loadedHost = "";
+        BimmerDock.Shared.LinkStateWatcher? _linkWatcher;
+        BimmerDock.Shared.LinkState? _linkState;
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _linkWatcher?.Dispose();
+            base.OnClosed(e);
+        }
+
+        string? _linkReservations;
+
+        void OnLinkState(BimmerDock.Shared.LinkState? state)
+        {
+            _linkState = state;
+            // A reservation or an address changed: the Link may have changed EDIABAS too, so read it again (unless an
+            // address is being typed). Otherwise (battery, a heartbeat) only the panel.
+            string reservations = state == null ? "" : string.Join("|", state.Devices.Select(d => $"{d.Key},{d.Address},{d.Reservation},{d.ReservedHere}"));
+            bool changed = reservations != _linkReservations;
+            _linkReservations = reservations;
+            if (changed && !SaveHostButton.IsEnabled && !HostBox.IsKeyboardFocusWithin)
+                RefreshInterface();
+            else
+                UpdateLinkPanel();
+        }
+
+        void UpdateLinkPanel()
+        {
+            var state = _linkState;
+            if (state == null || InterfaceCard.Visibility != Visibility.Visible)
+            {
+                LinkPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+            LinkPanel.Visibility = Visibility.Visible;
+            bool live = BimmerDock.Shared.LinkStateFile.IsLive(state, DateTimeOffset.UtcNow);
+
+            var devices = state.Devices.OrderByDescending(d => d.ReservedHere).ThenByDescending(d => d.Responding).Take(3).ToList();
+            var lines = devices.Select(LinkInfo.Describe).ToList();
+            if (lines.Count == 0)
+                lines.Add(Loc.T("LinkNoIcom"));
+            if (!live)
+                lines.Add(Loc.T("LinkNotRunning", state.Updated.ToLocalTime().ToString("HH:mm")));
+
+            LinkTitle.Text = Loc.T("LinkTitle");
+            LinkText.Text = string.Join("\n", lines);
+            LinkText.Foreground = (Brush)FindResource(live ? "TextFillColorPrimaryBrush" : "TextFillColorSecondaryBrush");
+
+            // EDIABAS on ICOM, but with another address than the ICOM reserved in the Link: one click to take it over
+            var reserved = live ? LinkInfo.ReservedHere(state) : null;
+            if (reserved?.Address is { } address && _interfaceKind == InterfaceKind.Icom && HostBox.IsEnabled && _loadedHost != address)
+            {
+                UseLinkAddressButton.Content = Loc.T("LinkUseAddress", address);
+                UseLinkAddressButton.Tag = address;
+                UseLinkAddressButton.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                UseLinkAddressButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        void UseLinkAddress_Click(object sender, RoutedEventArgs e)
+        {
+            if (UseLinkAddressButton.Tag is not string address)
+                return;
+            try
+            {
+                EdiabasConfig.SetIcomHost(address);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            RefreshInterface();
+            ShowHostStatus(Loc.T("Saved"), "IstaBrush");
+        }
 
         void RefreshInterface()
         {
@@ -410,7 +490,7 @@ namespace ESeriesSwitch
                 InterfaceCard.Visibility = Visibility.Visible;
                 InterfaceTitle.Text = Loc.T("InterfaceUnreadable");
                 InterfaceValue.Text = EdiabasConfig.IniPath;
-                InterfaceHint.Text = ex.Message;
+                InterfaceHint.Text = Loc.Error(ex);
                 SetInterfaceButtonsEnabled(false);
                 HostRow.Visibility = HostStatus.Visibility = Visibility.Collapsed;
                 return;
@@ -445,6 +525,7 @@ namespace ESeriesSwitch
             RefreshEnetVariant();
             RefreshHost();
             RefreshNfs(value);
+            UpdateLinkPanel();
         }
 
         // WinKFP / NFS: NFS.INI [INSTANZ] should use the same interface as EDIABAS
@@ -483,7 +564,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshInterface();
         }
@@ -557,7 +638,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshInterface();
         }
@@ -594,7 +675,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                ShowHostStatus(ex.Message, "MixedBrush");
+                ShowHostStatus(Loc.Error(ex), "MixedBrush");
             }
 
             _loadedHost = host ?? "";
@@ -665,7 +746,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -687,7 +768,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshInterface();
         }
@@ -734,6 +815,11 @@ namespace ESeriesSwitch
 
         async Task SwitchTo(ToolMode target)
         {
+            // ISTA+ cannot use an ICOM the ESeries Link still holds
+            if (target == ToolMode.Ista && LinkInfo.IstaWarning() is { } warning
+                && MessageBox.Show(this, warning, Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
             SetBusy(true);
             try
             {
@@ -746,7 +832,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrSwitchFailed", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrSwitchFailed", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             finally
@@ -782,7 +868,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrRestart", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrRestart", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

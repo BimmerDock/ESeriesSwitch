@@ -26,6 +26,14 @@ namespace ESeriesSwitch.Localization
 
         public static string T(string key, params object?[] args) => string.Format(Instance.Get(key), args);
 
+        /// <summary>The text of an error in the current language (the shared library's errors carry no app text).</summary>
+        public static string Error(Exception ex) => ex switch
+        {
+            IniKeyMissingException missing => T("ErrIniKeyMissing", missing.Key, missing.Section, System.IO.Path.GetFileName(missing.FilePath)),
+            EdiabasEnvironmentException env => T(env.Write ? "ErrEnvKeyWrite" : "ErrEnvKeyRead"),
+            _ => ex.Message,
+        };
+
         public void SetLanguage(AppLanguage language)
         {
             Language = language;
