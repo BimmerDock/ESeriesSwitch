@@ -49,6 +49,7 @@ Az **ESeriesSwitch** ezt egy kattintással, biztonságosan elvégzi, és egy pil
 - **Automatikus mentés** az előző értékekről minden módosítás előtt.
 - **Biztonságos PATH-kezelés**: csak az EDIABAS-bejegyzést adja hozzá vagy veszi ki. A `PATH` többi része és a registry-típusa (`REG_EXPAND_SZ`) érintetlen marad, így a `%SystemRoot%\system32`-höz hasonló bejegyzések továbbra is működnek.
 - **EDIABAS interfész kiválasztása** (ICOM, ENET, K+DCAN vagy Offline), az ICOM IP-címe, az ENET cím és a K+DCAN COM port az appban szerkeszthető.
+- **Együttműködik az [ESeries Linkkel](https://github.com/BimmerDock/ESeriesLink)** (ingyenes ICOM-kereső és -foglaló): az interfészkártyán látszanak az általa látott ICOM-ok, a Linkben lefoglalt ICOM címe egy kattintással beírható, és ISTA+-ra váltáskor figyelmeztet, ha a Link még foglal ICOM-ot ([részletek lent](#az-eseries-linkkel)).
 - **WinKFP / NFS**: az `NFS.INI` automatikusan ugyanazt az interfészt használja, mint az EDIABAS, így az NFS OPPS nélkül is elindul ([részletek lent](#winkfp--nfs)). Az Offline megelőzi a `NET-0009: TIMEOUT` hibát, ha nincs ICOM csatlakoztatva ([részletek lent](#ediabas-interfész-icom--enet--kdcan--offline)).
 - **Újraindítás felajánlása** váltás után.
 - **Asztali parancsikonok** (opcionális): ISTA+ módban az E-szériás, E-szériás módban az F/G szériás (ISTA+, E-Sys) parancsikonok tűnnek el, így ránézésre látod, melyik mód aktív ([részletek lent](#asztali-parancsikonok-opcionális)).
@@ -114,7 +115,7 @@ Az *EDIABAS interfész* kártya mutatja a jelenlegi beállítást (mindig frisse
 
 | Gomb | `Interface` | `LoadWin64` | Mikor használd |
 |---|---|---|---|
-| **ICOM** | `RPLUS:ICOM_P` | `1` | E-szériás autókhoz ICOM-mal (INPA, Tool32, NCS Expert). Előbb foglald le az ICOM-ot az **ITool Radarban** |
+| **ICOM** | `RPLUS:ICOM_P` | `1` | E-szériás autókhoz ICOM-mal (INPA, Tool32, NCS Expert). Előbb foglald le az ICOM-ot az **ESeries Linkben** (vagy az ITool Radarban) |
 | **ENET** | `ENET` | `1` | F/G szériás autókhoz (pl. INPA64 / Tool64), ENET kábellel vagy ICOM Next-tel |
 | **K+DCAN** | `STD:OBD` | `0` | E-szériás autókhoz K+DCAN USB kábellel. Az Eszközkezelőben állítsd a port késleltetését (latency) **1 ms**-ra |
 | **Offline** | `NUL` | nem változik | Nincs interfész csatlakoztatva. Az INPA / Tool32 hibaüzenet nélkül indul, de nem kommunikál az autóval |
@@ -132,11 +133,20 @@ A `LoadWin64` (`EDIABAS.INI` → `[Configuration]`) választja ki a 64 bites (`1
 
 | Mód | Mező | Hol tárolódik | Megengedett értékek |
 |---|---|---|---|
-| ICOM | ICOM IP-cím | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4-cím, pl. `169.254.92.38` (az ITool Radarban látod). A `0.0.0.0` azt jelenti, hogy *nincs beállítva* |
+| ICOM | ICOM IP-cím | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4-cím, pl. `169.254.92.38` (az ESeries Linkben vagy az ITool Radarban látod). A `0.0.0.0` azt jelenti, hogy *nincs beállítva* |
 | ENET | Autó / ICOM IP | `EDIABAS.INI` → `[XEthernet]` → `RemoteHost` | `Autodetect` (alapértelmezett), vagy IPv4-cím, pl. ICOM Next esetén az ICOM IP-címe |
 | K+DCAN | COM port | `obd.ini` → `[OBD]` → `Port` | `COM1` … `COM256`, pl. `Com3` formában írva |
 
 Mindhárom fájl az EDIABAS `BIN` mappájában van.
+
+### Az ESeries Linkkel
+
+Ha az [ESeries Link](https://github.com/BimmerDock/ESeriesLink) is fent van, az interfészkártyán megjelenik az **ICOM az ESeries Linkben** panel: a Link által látott ICOM-ok, hogy ki foglalja őket (*te foglaltad*, vagy a program, amelyik fogja, pl. az ISTA), és az autó akkufeszültsége. Élőben követi a Linket; ha a Link nem fut, szürkén az utoljára látott állapotot mutatja, az időponttal. A Switch ezt a `C:\ProgramData\BimmerDock\link-state.json` fájlból olvassa, maga nem keres a hálózaton.
+
+- Ha az EDIABAS ICOM-on van, de más címmel, mint a Linkben lefoglalt ICOM, a **&lt;cím&gt; beírása** gomb beírja a `Rplus.ini`-be (a Link foglaláskor ezt magától is meg tudja csinálni, lásd a beállításait).
+- Ha ISTA+-ra váltasz, miközben a Link még foglal egy ICOM-ot, előbb rákérdez: az ISTA+ addig nem tudja használni az ICOM-ot, amíg a Linkben fel nem szabadítod.
+
+ESeries Link nélkül semmi nem változik: a panel rejtve marad.
 
 > A WinKFP-hez ICOM-B-vel használt MOST interfészt (`RPLUS:MOST_ASYNC`) az app nem kezeli. Ha ez van beállítva, a kártya *Egyéb interfész*-t mutat.
 
@@ -186,7 +196,7 @@ Hogy egy pillantással lásd, melyik mód aktív, az app el tudja rejteni azokna
 
 - Mindkét lista felsorolja a **saját** és a **nyilvános asztalon** lévő összes parancsikont (`.lnk`, `.url`), jelölőnégyzettel. Ha beállítottad, a listát becsukhatod, és az app ezt megjegyzi.
 - **Egy parancsikon csak az egyik listában lehet.** A másik listában szürkén jelenik meg, *a másik listában* felirattal.
-- **Az ITool Radart soha nem jelöli be**, mert mindkét módban kell. Az app saját gyorsváltó parancsikonja egyik listában sem szerepel. A **Javasoltak kijelölése** gomb bármikor hozzáadja a javasoltakat a listához.
+- **Az ITool Radart és az ESeries Linket soha nem jelöli be**, mert mindkét módban kellenek. Az app saját gyorsváltó parancsikonja egyik listában sem szerepel. A **Javasoltak kijelölése** gomb bármikor hozzáadja a javasoltakat a listához.
 - Az elrejtett parancsikonok **ugyanoda kerülnek vissza az asztalon**, ahol voltak: az app elrejtéskor megjegyzi minden ikon helyét (a Windows magától az első szabad helyre tenné vissza őket). Ha egy parancsikonról leveszed a jelölést, vagy kikapcsolod a listát, azonnal visszakerül.
 - **Semmi nem törlődik.** Az elrejtett parancsikonok átkerülnek ide: `C:\ProgramData\ESeriesSwitch\HiddenShortcuts`, és pontosan oda kerülnek vissza, ahonnan elvittük (minden áthelyezést a mappában lévő `manifest.json` rögzít).
 - Ha közben újra van ugyanilyen nevű parancsikon az asztalon, az app soha nem írja felül: megtartja az elrejtett példányt, és szól.
@@ -244,7 +254,7 @@ A mentések helye: `C:\ProgramData\ESeriesSwitch\Backups\`. A **Mentések mappá
 
 | Tünet | Ok és megoldás |
 |---|---|
-| `NET-0009: TIMEOUT` az INPA / Tool32 indításakor | Az EDIABAS ICOM-ra van állítva, de nincs ICOM csatlakoztatva, vagy az ISTA+ még lefoglalva tartja. Csatlakoztasd az ICOM-ot (gyújtás ráadva), és ellenőrizd, hogy az **ICOM IP-cím** egyezik-e az ITool Radarban látottal, vagy kattints az **Offline** gombra. Ha előtte ISTA+-t használtál, oldd fel az ICOM foglalását az ITool Radarban, vagy húzd ki kb. 10 másodpercre. |
+| `NET-0009: TIMEOUT` az INPA / Tool32 indításakor | Az EDIABAS ICOM-ra van állítva, de nincs ICOM csatlakoztatva, vagy az ISTA+ még lefoglalva tartja. Csatlakoztasd az ICOM-ot (gyújtás ráadva), és ellenőrizd, hogy az **ICOM IP-cím** egyezik-e az ESeries Linkben / ITool Radarban látottal (ha fut a Link, a **&lt;cím&gt; beírása** gomb javítja), vagy kattints az **Offline** gombra. Ha előtte ISTA+-t használtál, oldd fel az ICOM foglalását az ESeries Linkben / ITool Radarban, vagy húzd ki kb. 10 másodpercre. |
 | Az ISTA+ hibásan működik az ISTA+ módra váltás után | Indítsd újra a gépet, hogy minden folyamat és szolgáltatás a tiszta környezettel induljon. |
 | Egy tool még a régi beállítást látja | A már futó programok a régi környezetet tartják meg. Indítsd újra a programot vagy a gépet. |
 | Figyelmeztetés a felhasználói változókról | Az `EDIABAS_CONFIG_DIR` vagy az EDIABAS mappa a **felhasználói** változók között is szerepel, és felülírhatja a rendszerszintűt. Töröld kézzel: *Környezeti változók* → *Felhasználói változók*. |
@@ -289,11 +299,12 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
-- **Következő** (készül)
+- **1.7.0**
   - Együttműködik az [ESeries Linkkel](https://github.com/BimmerDock/ESeriesLink): az interfészkártyán látszanak az általa látott ICOM-ok (te foglaltad / az ISTA foglalja, akku), és a Linkben lefoglalt ICOM címe egy kattintással beírható
   - ISTA+-ra váltáskor figyelmeztet, ha az ESeries Link még foglal egy ICOM-ot (az ISTA+ addig nem tudja használni)
   - Az Offline a `LoadWin64`-et visszaállítja 0-ra, az EDIABAS alapértékére (ICOM / ENET után eddig 1 maradt)
   - Az EDIABAS-kód közös a többi BimmerDock-appal ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)); módosítás közben az INI-fájlt kizárólagosan fogja, így két app soha nem írja felül egymást
+  - Az ESeries Link parancsikonját soha nem javasolja elrejtésre (mindkét módban kell, mint az ITool Radar)
 - **1.6.0**
   - Második parancsikonlista: E-szériás módban elrejti az F/G szériás parancsikonokat (ISTA+, E-Sys); egy parancsikon csak az egyik listában lehet
   - Gyorsváltás az ablak megnyitása nélkül: tálca jump list, asztali parancsikon Ctrl+Alt+S gyorsbillentyűvel, parancssori kapcsolók

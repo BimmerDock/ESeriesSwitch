@@ -39,8 +39,8 @@ namespace ESeriesSwitch.Services
         static readonly Regex FgNameRegex = new(
             @"(?<![a-z])(ista|rheingold|ispi|e-?sys(ultra|plus|launcher)?|bimmer\s?utility)(?![a-z])", RegexOptions.IgnoreCase);
 
-        // Never suggested: needed in both modes (the ICOM is reserved with ITool Radar for both)
-        static readonly string[] NeverSuggestedParts = ["radar"];
+        // Never suggested: needed in both modes (the ICOM is reserved with ITool Radar or the ESeries Link for both)
+        static readonly string[] NeverSuggestedParts = ["radar", "eseries link", "eserieslink"];
 
         // The app's own quick-switch shortcut is never listed
         const string OwnExeName = "ESeriesSwitch.exe";

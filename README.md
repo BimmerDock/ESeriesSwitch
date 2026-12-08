@@ -49,6 +49,7 @@ So the legacy tools only work **with** the environment variables, and ISTA+ only
 - **Automatic backup** of the previous values before every change.
 - **Safe PATH handling**: only the EDIABAS entry is added or removed. The rest of `PATH` and its registry type (`REG_EXPAND_SZ`) are left untouched, so entries like `%SystemRoot%\system32` keep working.
 - **EDIABAS interface selection** (ICOM, ENET, K+DCAN or Offline), with the ICOM IP, the ENET address and the K+DCAN COM port editable in the app.
+- **Works with the [ESeries Link](https://github.com/BimmerDock/ESeriesLink)** (free ICOM finder and reservation tool): the interface card shows the ICOMs it sees, the address of the ICOM reserved there is one click away, and switching to ISTA+ warns while the Link still holds an ICOM ([details below](#with-the-eseries-link)).
 - **WinKFP / NFS**: `NFS.INI` automatically uses the same interface as EDIABAS, so NFS starts without an OPPS ([details below](#winkfp--nfs)). Offline avoids the `NET-0009: TIMEOUT` error when no ICOM is connected ([details below](#ediabas-interface-icom--enet--kdcan--offline)).
 - **Restart offer** after switching.
 - **Desktop shortcuts** (optional): the E-series shortcuts disappear while ISTA+ is active, and the F/G-series ones (ISTA+, E-Sys) while E-series mode is, so you can see the mode at a glance ([details below](#desktop-shortcuts-optional)).
@@ -114,7 +115,7 @@ The *EDIABAS interface* card shows the current setting (always read fresh from t
 
 | Button | `Interface` | `LoadWin64` | When to use it |
 |---|---|---|---|
-| **ICOM** | `RPLUS:ICOM_P` | `1` | E-series cars with an ICOM (INPA, Tool32, NCS Expert). Reserve the ICOM in **ITool Radar** first |
+| **ICOM** | `RPLUS:ICOM_P` | `1` | E-series cars with an ICOM (INPA, Tool32, NCS Expert). Reserve the ICOM in the **ESeries Link** (or ITool Radar) first |
 | **ENET** | `ENET` | `1` | F/G-series cars (e.g. INPA64 / Tool64) with an ENET cable or an ICOM Next |
 | **K+DCAN** | `STD:OBD` | `0` | E-series cars with a K+DCAN USB cable. Set the port's latency to **1 ms** in Device Manager |
 | **Offline** | `NUL` | unchanged | No interface connected. INPA / Tool32 start without the error, but cannot talk to the car |
@@ -132,11 +133,20 @@ The *EDIABAS interface* card shows the current setting (always read fresh from t
 
 | Mode | Field | Stored in | Allowed values |
 |---|---|---|---|
-| ICOM | ICOM IP address | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4 address, e.g. `169.254.92.38` (shown in ITool Radar). `0.0.0.0` means *not set* |
+| ICOM | ICOM IP address | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4 address, e.g. `169.254.92.38` (shown in the ESeries Link or ITool Radar). `0.0.0.0` means *not set* |
 | ENET | Vehicle / ICOM IP | `EDIABAS.INI` → `[XEthernet]` → `RemoteHost` | `Autodetect` (default), or an IPv4 address, e.g. the ICOM's IP when using an ICOM Next |
 | K+DCAN | COM port | `obd.ini` → `[OBD]` → `Port` | `COM1` … `COM256`, written as e.g. `Com3` |
 
 All three files are in the EDIABAS `BIN` folder.
+
+### With the ESeries Link
+
+When the [ESeries Link](https://github.com/BimmerDock/ESeriesLink) is installed, the interface card also shows **ICOM in the ESeries Link**: the ICOMs it sees, who reserved them (*reserved by you*, or the program holding it, e.g. ISTA) and the car's battery voltage. It follows the Link live; when the Link is not running, the last state it saw is shown in grey with its time. The Switch reads this from `C:\ProgramData\BimmerDock\link-state.json` and never searches the network itself.
+
+- If EDIABAS is on ICOM but its address differs from the ICOM you reserved in the Link, a **Use &lt;address&gt;** button writes it to `Rplus.ini` (the Link can also do this by itself on reserve; see its settings).
+- Switching to **ISTA+** while the Link still holds an ICOM asks first: ISTA+ cannot use the ICOM until it is released in the Link.
+
+Without the ESeries Link nothing changes: the panel stays hidden.
 
 > The MOST interface for WinKFP with an ICOM-B (`RPLUS:MOST_ASYNC`) is not managed by the app. If it is set, the card shows *Other interface*.
 
@@ -186,7 +196,7 @@ To see at a glance which mode is active, the app can hide the shortcuts of the t
 
 - Each list shows every shortcut (`.lnk`, `.url`) on **your desktop** and on the **Public desktop**, with a checkbox. Once a list is set up, collapse it; the app remembers that.
 - **A shortcut belongs to one list only.** In the other list it is greyed out and marked *in the other list*.
-- **ITool Radar is never preselected**, because you need it in both modes. The app's own quick-switch shortcut is never listed. **Select suggested** adds the suggested ones to a list at any time.
+- **ITool Radar and the ESeries Link are never preselected**, because you need them in both modes. The app's own quick-switch shortcut is never listed. **Select suggested** adds the suggested ones to a list at any time.
 - Hidden shortcuts come back **to the same place on the desktop**: the app remembers each icon's position when it hides it (Windows itself would put restored icons into the first free slot). Unticking a shortcut, or turning a list off, puts it back immediately.
 - **Nothing is deleted.** Hidden shortcuts are moved to `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` and moved back to exactly where they came from (`manifest.json` in that folder records every move).
 - If a shortcut with the same name is already back on the desktop, the app never overwrites it. It keeps the hidden copy and tells you.
@@ -244,7 +254,7 @@ Backups are stored in `C:\ProgramData\ESeriesSwitch\Backups\`. Open this folder 
 
 | Symptom | Cause and fix |
 |---|---|
-| `NET-0009: TIMEOUT` when INPA / Tool32 starts | EDIABAS is set to ICOM, but no ICOM is connected or the ICOM is still reserved by ISTA+. Connect the ICOM (ignition on) and check that the **ICOM IP address** matches the one in ITool Radar, or click **Offline**. If ISTA+ was used before, release the ICOM in ITool Radar or unplug it for about 10 seconds. |
+| `NET-0009: TIMEOUT` when INPA / Tool32 starts | EDIABAS is set to ICOM, but no ICOM is connected or the ICOM is still reserved by ISTA+. Connect the ICOM (ignition on) and check that the **ICOM IP address** matches the one in the ESeries Link / ITool Radar (with the Link running, the **Use &lt;address&gt;** button fixes it), or click **Offline**. If ISTA+ was used before, release the ICOM in the ESeries Link / ITool Radar or unplug it for about 10 seconds. |
 | ISTA+ misbehaves after switching to ISTA+ mode | Restart the computer so that every process and service starts with the clean environment. |
 | A tool still sees the old setting | Programs that were already running keep their old environment. Restart the program or the computer. |
 | Warning about user variables | `EDIABAS_CONFIG_DIR` or the EDIABAS folder is also set among your **user** variables, which can override the system ones. Remove it by hand under *Environment Variables* → *User variables*. |
@@ -289,11 +299,12 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
-- **Next** (in progress)
+- **1.7.0**
   - Works together with the [ESeries Link](https://github.com/BimmerDock/ESeriesLink): the interface card shows the ICOMs it sees (reserved by you / by ISTA, battery), and the address of the ICOM reserved in the Link is one click away
   - Switching to ISTA+ warns while the ESeries Link still holds an ICOM (ISTA+ cannot use it until it is released)
   - Offline sets `LoadWin64` back to 0, the EDIABAS default (it used to stay 1 after ICOM / ENET)
   - The EDIABAS code is shared with the other BimmerDock apps ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)); an INI file is now held exclusively while it is changed, so two apps never overwrite each other
+  - The ESeries Link shortcut is never suggested for hiding (it is needed in both modes, like ITool Radar)
 - **1.6.0**
   - Second shortcut list: hide the F/G-series shortcuts (ISTA+, E-Sys) in E-series mode; a shortcut can only be in one list
   - Quick switch without opening the window: taskbar jump list, desktop shortcut with Ctrl+Alt+S, command-line arguments
