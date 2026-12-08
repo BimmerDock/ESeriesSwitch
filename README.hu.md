@@ -289,6 +289,11 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
+- **Következő** (készül)
+  - Együttműködik az [ESeries Linkkel](https://github.com/BimmerDock/ESeriesLink): az interfészkártyán látszanak az általa látott ICOM-ok (te foglaltad / az ISTA foglalja, akku), és a Linkben lefoglalt ICOM címe egy kattintással beírható
+  - ISTA+-ra váltáskor figyelmeztet, ha az ESeries Link még foglal egy ICOM-ot (az ISTA+ addig nem tudja használni)
+  - Az Offline a `LoadWin64`-et visszaállítja 0-ra, az EDIABAS alapértékére (ICOM / ENET után eddig 1 maradt)
+  - Az EDIABAS-kód közös a többi BimmerDock-appal ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)); módosítás közben az INI-fájlt kizárólagosan fogja, így két app soha nem írja felül egymást
 - **1.6.0**
   - Második parancsikonlista: E-szériás módban elrejti az F/G szériás parancsikonokat (ISTA+, E-Sys); egy parancsikon csak az egyik listában lehet
   - Gyorsváltás az ablak megnyitása nélkül: tálca jump list, asztali parancsikon Ctrl+Alt+S gyorsbillentyűvel, parancssori kapcsolók

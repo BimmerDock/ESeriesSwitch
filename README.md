@@ -289,6 +289,11 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
+- **Next** (in progress)
+  - Works together with the [ESeries Link](https://github.com/BimmerDock/ESeriesLink): the interface card shows the ICOMs it sees (reserved by you / by ISTA, battery), and the address of the ICOM reserved in the Link is one click away
+  - Switching to ISTA+ warns while the ESeries Link still holds an ICOM (ISTA+ cannot use it until it is released)
+  - Offline sets `LoadWin64` back to 0, the EDIABAS default (it used to stay 1 after ICOM / ENET)
+  - The EDIABAS code is shared with the other BimmerDock apps ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)); an INI file is now held exclusively while it is changed, so two apps never overwrite each other
 - **1.6.0**
   - Second shortcut list: hide the F/G-series shortcuts (ISTA+, E-Sys) in E-series mode; a shortcut can only be in one list
   - Quick switch without opening the window: taskbar jump list, desktop shortcut with Ctrl+Alt+S, command-line arguments
