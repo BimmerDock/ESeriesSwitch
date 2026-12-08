@@ -40,7 +40,7 @@
     <ProjectReference Include="$(BimmerDockCommonDir)src\BimmerDock.Ediabas\BimmerDock.Ediabas.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalBimmerDockCommon)' != 'true'">
-    <PackageReference Include="BimmerDock.Ediabas" Version="0.1.0" />
+    <PackageReference Include="BimmerDock.Ediabas" Version="0.1.1" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="BimmerDock.Ediabas" />
