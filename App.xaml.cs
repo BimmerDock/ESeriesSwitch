@@ -11,6 +11,8 @@ namespace ESeriesSwitch
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            // INI backups stay in the Switch's own folder, next to its environment backups
+            IniFile.BackupDirectory = EnvironmentSwitcher.BackupDir;
             Loc.Instance.SetLanguage(AppSettings.LoadLanguage());
             QuickSwitch.ConfigureJumpList(this);
 
@@ -38,7 +40,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                Message(Loc.T("ErrReadEnv", ex.Message), MessageBoxButton.OK, MessageBoxImage.Error);
+                Message(Loc.T("ErrReadEnv", Loc.Error(ex)), MessageBoxButton.OK, MessageBoxImage.Error);
                 return true;
             }
 
@@ -76,7 +78,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                Message(Loc.T("ErrSwitchFailed", ex.Message), MessageBoxButton.OK, MessageBoxImage.Error);
+                Message(Loc.T("ErrSwitchFailed", Loc.Error(ex)), MessageBoxButton.OK, MessageBoxImage.Error);
                 return true;
             }
 
@@ -92,7 +94,7 @@ namespace ESeriesSwitch
                 }
                 catch (Exception ex)
                 {
-                    Message(Loc.T("ErrRestart", ex.Message), MessageBoxButton.OK, MessageBoxImage.Error);
+                    Message(Loc.T("ErrRestart", Loc.Error(ex)), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             return true;

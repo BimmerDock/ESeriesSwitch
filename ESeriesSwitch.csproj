@@ -27,4 +27,23 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
+  <!--
+    The EDIABAS configuration code is shared with the other BimmerDock apps (BimmerDock.Ediabas, MIT).
+    With the BimmerDock.Common repository cloned next to this one, its project is used (develop both together);
+    otherwise the NuGet package. Force the package with -p:UseLocalBimmerDockCommon=false.
+  -->
+  <PropertyGroup>
+    <BimmerDockCommonDir>$(MSBuildThisFileDirectory)..\BimmerDock.Common\</BimmerDockCommonDir>
+    <UseLocalBimmerDockCommon Condition="'$(UseLocalBimmerDockCommon)' == '' And Exists('$(BimmerDockCommonDir)src\BimmerDock.Ediabas\BimmerDock.Ediabas.csproj')">true</UseLocalBimmerDockCommon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseLocalBimmerDockCommon)' == 'true'">
+    <ProjectReference Include="$(BimmerDockCommonDir)src\BimmerDock.Ediabas\BimmerDock.Ediabas.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalBimmerDockCommon)' != 'true'">
+    <PackageReference Include="BimmerDock.Ediabas" Version="0.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="BimmerDock.Ediabas" />
+  </ItemGroup>
+
 </Project>

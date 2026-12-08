@@ -153,7 +153,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrReadEnv", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrReadEnv", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -215,7 +215,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                _shortcutsWarning = Loc.T("ShortcutsError", ex.Message);
+                _shortcutsWarning = Loc.T("ShortcutsError", Loc.Error(ex));
             }
         }
 
@@ -390,7 +390,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrCreateShortcut", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrCreateShortcut", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshQuickSwitch();
         }
@@ -410,7 +410,7 @@ namespace ESeriesSwitch
                 InterfaceCard.Visibility = Visibility.Visible;
                 InterfaceTitle.Text = Loc.T("InterfaceUnreadable");
                 InterfaceValue.Text = EdiabasConfig.IniPath;
-                InterfaceHint.Text = ex.Message;
+                InterfaceHint.Text = Loc.Error(ex);
                 SetInterfaceButtonsEnabled(false);
                 HostRow.Visibility = HostStatus.Visibility = Visibility.Collapsed;
                 return;
@@ -483,7 +483,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshInterface();
         }
@@ -557,7 +557,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshInterface();
         }
@@ -594,7 +594,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                ShowHostStatus(ex.Message, "MixedBrush");
+                ShowHostStatus(Loc.Error(ex), "MixedBrush");
             }
 
             _loadedHost = host ?? "";
@@ -665,7 +665,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -687,7 +687,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             RefreshInterface();
         }
@@ -746,7 +746,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrSwitchFailed", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrSwitchFailed", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             finally
@@ -782,7 +782,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrRestart", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Loc.T("ErrRestart", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
