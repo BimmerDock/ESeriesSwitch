@@ -115,7 +115,7 @@ Az *EDIABAS interfész* kártya mutatja a jelenlegi beállítást (mindig frisse
 
 | Gomb | `Interface` | `LoadWin64` | Mikor használd |
 |---|---|---|---|
-| **ICOM** | `RPLUS:ICOM_P` | `1` | E-szériás autókhoz ICOM-mal (INPA, Tool32, NCS Expert). Előbb foglald le az ICOM-ot az **ESeries Linkben** (vagy az ITool Radarban) |
+| **ICOM** | `RPLUS:ICOM_P` | `1` | E-szériás autókhoz ICOM-mal (INPA, Tool32, NCS Expert). Előbb foglald le az ICOM-ot az **ESeries Linkben** |
 | **ENET** | `ENET` | `1` | F/G szériás autókhoz (pl. INPA64 / Tool64), ENET kábellel vagy ICOM Next-tel |
 | **K+DCAN** | `STD:OBD` | `0` | E-szériás autókhoz K+DCAN USB kábellel. Az Eszközkezelőben állítsd a port késleltetését (latency) **1 ms**-ra |
 | **Offline** | `NUL` | nem változik | Nincs interfész csatlakoztatva. Az INPA / Tool32 hibaüzenet nélkül indul, de nem kommunikál az autóval |
@@ -133,7 +133,7 @@ A `LoadWin64` (`EDIABAS.INI` → `[Configuration]`) választja ki a 64 bites (`1
 
 | Mód | Mező | Hol tárolódik | Megengedett értékek |
 |---|---|---|---|
-| ICOM | ICOM IP-cím | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4-cím, pl. `169.254.92.38` (az ESeries Linkben vagy az ITool Radarban látod). A `0.0.0.0` azt jelenti, hogy *nincs beállítva* |
+| ICOM | ICOM IP-cím | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4-cím, pl. `169.254.92.38` (az ESeries Linkben látod). A `0.0.0.0` azt jelenti, hogy *nincs beállítva* |
 | ENET | Autó / ICOM IP | `EDIABAS.INI` → `[XEthernet]` → `RemoteHost` | `Autodetect` (alapértelmezett), vagy IPv4-cím, pl. ICOM Next esetén az ICOM IP-címe |
 | K+DCAN | COM port | `obd.ini` → `[OBD]` → `Port` | `COM1` … `COM256`, pl. `Com3` formában írva |
 
@@ -257,7 +257,7 @@ Az app naplója: `C:\ProgramData\ESeriesSwitch\Logs\` (**Naplófájlok** gomb): 
 
 | Tünet | Ok és megoldás |
 |---|---|
-| `NET-0009: TIMEOUT` az INPA / Tool32 indításakor | Az EDIABAS ICOM-ra van állítva, de nincs ICOM csatlakoztatva, vagy az ISTA+ még lefoglalva tartja. Csatlakoztasd az ICOM-ot (gyújtás ráadva), és ellenőrizd, hogy az **ICOM IP-cím** egyezik-e az ESeries Linkben / ITool Radarban látottal (ha fut a Link, a **&lt;cím&gt; beírása** gomb javítja), vagy kattints az **Offline** gombra. Ha előtte ISTA+-t használtál, oldd fel az ICOM foglalását az ESeries Linkben / ITool Radarban, vagy húzd ki kb. 10 másodpercre. |
+| `NET-0009: TIMEOUT` az INPA / Tool32 indításakor | Az EDIABAS ICOM-ra van állítva, de nincs ICOM csatlakoztatva, vagy az ISTA+ még lefoglalva tartja. Csatlakoztasd az ICOM-ot (gyújtás ráadva), és ellenőrizd, hogy az **ICOM IP-cím** egyezik-e az ESeries Linkben látottal (ha fut a Link, a **&lt;cím&gt; beírása** gomb javítja), vagy kattints az **Offline** gombra. Ha előtte ISTA+-t használtál, oldd fel az ICOM foglalását az ESeries Linkben, vagy húzd ki kb. 10 másodpercre. |
 | Az ISTA+ hibásan működik az ISTA+ módra váltás után | Indítsd újra a gépet, hogy minden folyamat és szolgáltatás a tiszta környezettel induljon. |
 | `IFH-0009`, `IFH-0018` vagy más IFH-hiba, egy tool csatlakozáskor lefagy | Beragadtak az EDIABAS háttérfolyamatai (`ebas32.exe`, `ifhsrv32.exe`…), jellemzően miután egy toolt kommunikáció közben lőttek ki. A gép újraindítása helyett kattints az interfészkártyán az **EDIABAS újraindítása** gombra; a következő INPA / Tool32 / NCS Expert / WinKFP indításkor újra elindulnak. |
 | Egy tool még a régi beállítást látja | A már futó programok a régi környezetet tartják meg. Indítsd újra a programot vagy a gépet. |

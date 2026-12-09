@@ -115,7 +115,7 @@ The *EDIABAS interface* card shows the current setting (always read fresh from t
 
 | Button | `Interface` | `LoadWin64` | When to use it |
 |---|---|---|---|
-| **ICOM** | `RPLUS:ICOM_P` | `1` | E-series cars with an ICOM (INPA, Tool32, NCS Expert). Reserve the ICOM in the **ESeries Link** (or ITool Radar) first |
+| **ICOM** | `RPLUS:ICOM_P` | `1` | E-series cars with an ICOM (INPA, Tool32, NCS Expert). Reserve the ICOM in the **ESeries Link** first |
 | **ENET** | `ENET` | `1` | F/G-series cars (e.g. INPA64 / Tool64) with an ENET cable or an ICOM Next |
 | **K+DCAN** | `STD:OBD` | `0` | E-series cars with a K+DCAN USB cable. Set the port's latency to **1 ms** in Device Manager |
 | **Offline** | `NUL` | unchanged | No interface connected. INPA / Tool32 start without the error, but cannot talk to the car |
@@ -133,7 +133,7 @@ The *EDIABAS interface* card shows the current setting (always read fresh from t
 
 | Mode | Field | Stored in | Allowed values |
 |---|---|---|---|
-| ICOM | ICOM IP address | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4 address, e.g. `169.254.92.38` (shown in the ESeries Link or ITool Radar). `0.0.0.0` means *not set* |
+| ICOM | ICOM IP address | `Rplus.ini` → `[ICOM_P]` → `RemoteHost` | IPv4 address, e.g. `169.254.92.38` (shown in the ESeries Link). `0.0.0.0` means *not set* |
 | ENET | Vehicle / ICOM IP | `EDIABAS.INI` → `[XEthernet]` → `RemoteHost` | `Autodetect` (default), or an IPv4 address, e.g. the ICOM's IP when using an ICOM Next |
 | K+DCAN | COM port | `obd.ini` → `[OBD]` → `Port` | `COM1` … `COM256`, written as e.g. `Com3` |
 
@@ -257,7 +257,7 @@ The app's log is in `C:\ProgramData\ESeriesSwitch\Logs\` (**Log files** button):
 
 | Symptom | Cause and fix |
 |---|---|
-| `NET-0009: TIMEOUT` when INPA / Tool32 starts | EDIABAS is set to ICOM, but no ICOM is connected or the ICOM is still reserved by ISTA+. Connect the ICOM (ignition on) and check that the **ICOM IP address** matches the one in the ESeries Link / ITool Radar (with the Link running, the **Use &lt;address&gt;** button fixes it), or click **Offline**. If ISTA+ was used before, release the ICOM in the ESeries Link / ITool Radar or unplug it for about 10 seconds. |
+| `NET-0009: TIMEOUT` when INPA / Tool32 starts | EDIABAS is set to ICOM, but no ICOM is connected or the ICOM is still reserved by ISTA+. Connect the ICOM (ignition on) and check that the **ICOM IP address** matches the one in the ESeries Link (with the Link running, the **Use &lt;address&gt;** button fixes it), or click **Offline**. If ISTA+ was used before, release the ICOM in the ESeries Link or unplug it for about 10 seconds. |
 | ISTA+ misbehaves after switching to ISTA+ mode | Restart the computer so that every process and service starts with the clean environment. |
 | `IFH-0009`, `IFH-0018` or other IFH errors, a tool hangs while connecting | The EDIABAS background processes (`ebas32.exe`, `ifhsrv32.exe`…) are stuck, typically after a tool was killed during communication. Click **Restart EDIABAS** on the interface card instead of restarting the computer; they start again with the next INPA / Tool32 / NCS Expert / WinKFP. |
 | A tool still sees the old setting | Programs that were already running keep their old environment. Restart the program or the computer. |
