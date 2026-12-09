@@ -277,6 +277,26 @@
                                         Content="{Binding [NfsSync], Source={x:Static loc:Loc.Instance}}"/>
                             </Grid>
                         </StackPanel>
+
+                        <!-- Stuck EDIABAS background processes (IFH errors): stop them instead of rebooting -->
+                        <Separator Margin="0,12,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding [EdiabasRestartTitle], Source={x:Static loc:Loc.Instance}}"/>
+                                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                           Text="{Binding [EdiabasRestartText], Source={x:Static loc:Loc.Instance}}"/>
+                                <TextBlock x:Name="EdiabasRestartStatus" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Visibility="Collapsed"/>
+                            </StackPanel>
+                            <Button x:Name="EdiabasRestartButton" Grid.Column="1" MinWidth="90" VerticalAlignment="Center"
+                                    Click="EdiabasRestart_Click"
+                                    Content="{Binding [EdiabasRestart], Source={x:Static loc:Loc.Instance}}"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

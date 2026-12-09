@@ -937,6 +937,36 @@ namespace ESeriesSwitch
             Process.Start(new ProcessStartInfo("explorer.exe", EnvironmentSwitcher.BackupDir) { UseShellExecute = true });
         }
 
+        async void EdiabasRestart_Click(object sender, RoutedEventArgs e)
+        {
+            var tools = EdiabasProcesses.RunningTools();
+            if (tools.Count > 0)
+            {
+                var answer = MessageBox.Show(this, Loc.T("EdiabasRestartConfirm", string.Join(", ", tools)), Title,
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                Log.Info($"EDIABAS restart while {string.Join(", ", tools)} running: {answer}");
+                if (answer != MessageBoxResult.Yes)
+                    return;
+            }
+
+            EdiabasRestartButton.IsEnabled = false;
+            var (stopped, failed) = await Task.Run(EdiabasProcesses.Stop);
+            EdiabasRestartButton.IsEnabled = true;
+            Log.Info($"EDIABAS restart: {stopped} stopped, {failed.Count} failed");
+
+            EdiabasRestartStatus.Visibility = Visibility.Visible;
+            if (failed.Count > 0)
+            {
+                EdiabasRestartStatus.Text = Loc.T("EdiabasRestartFailed", string.Join(", ", failed));
+                EdiabasRestartStatus.SetResourceReference(TextBlock.ForegroundProperty, "MixedBrush");
+            }
+            else
+            {
+                EdiabasRestartStatus.Text = stopped == 0 ? Loc.T("EdiabasRestartNone") : Loc.T("EdiabasRestartDone", stopped);
+                EdiabasRestartStatus.SetResourceReference(TextBlock.ForegroundProperty, "IstaBrush");
+            }
+        }
+
         void OpenLogs_Click(object sender, RoutedEventArgs e)
         {
             Directory.CreateDirectory(Log.Folder);

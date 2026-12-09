@@ -259,6 +259,7 @@ Az app naplója: `C:\ProgramData\ESeriesSwitch\Logs\` (**Naplófájlok** gomb): 
 |---|---|
 | `NET-0009: TIMEOUT` az INPA / Tool32 indításakor | Az EDIABAS ICOM-ra van állítva, de nincs ICOM csatlakoztatva, vagy az ISTA+ még lefoglalva tartja. Csatlakoztasd az ICOM-ot (gyújtás ráadva), és ellenőrizd, hogy az **ICOM IP-cím** egyezik-e az ESeries Linkben / ITool Radarban látottal (ha fut a Link, a **&lt;cím&gt; beírása** gomb javítja), vagy kattints az **Offline** gombra. Ha előtte ISTA+-t használtál, oldd fel az ICOM foglalását az ESeries Linkben / ITool Radarban, vagy húzd ki kb. 10 másodpercre. |
 | Az ISTA+ hibásan működik az ISTA+ módra váltás után | Indítsd újra a gépet, hogy minden folyamat és szolgáltatás a tiszta környezettel induljon. |
+| `IFH-0009`, `IFH-0018` vagy más IFH-hiba, egy tool csatlakozáskor lefagy | Beragadtak az EDIABAS háttérfolyamatai (`ebas32.exe`, `ifhsrv32.exe`…), jellemzően miután egy toolt kommunikáció közben lőttek ki. A gép újraindítása helyett kattints az interfészkártyán az **EDIABAS újraindítása** gombra; a következő INPA / Tool32 / NCS Expert / WinKFP indításkor újra elindulnak. |
 | Egy tool még a régi beállítást látja | A már futó programok a régi környezetet tartják meg. Indítsd újra a programot vagy a gépet. |
 | Figyelmeztetés a felhasználói változókról | Az `EDIABAS_CONFIG_DIR` vagy az EDIABAS mappa a **felhasználói** változók között is szerepel, és felülírhatja a rendszerszintűt. Töröld kézzel: *Környezeti változók* → *Felhasználói változók*. |
 
@@ -302,7 +303,9 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
-- **1.8.1** (készül)
+- **1.9.0** (készül)
+  - **EDIABAS újraindítása** az interfészkártyán: a gép újraindítása helyett leállítja a beragadt EDIABAS-háttérfolyamatokat (IFH-hibák, pl. IFH-0009 / IFH-0018); előbb rákérdez, ha fut az INPA, a Tool32, az NCS Expert, a WinKFP, az ISTA+ vagy az ESeries Studio
+- **1.8.1**
   - Javítva: az interfészkártya nem követte az ESeries Link (vagy más program) módosítását a *Frissítés* gombig, pl. amikor a Link kérdése után az EDIABAS ICOM-ra állt. A kártya most magukat az INI-fájlokat figyeli.
   - Naplófájlok (`C:\ProgramData\ESeriesSwitch\Logs`, **Naplófájlok** gomb), 30 napig maradnak meg
   - A 30 napnál régebbi mentések induláskor törlődnek (fájlonként az 5 legújabb mindig megmarad)

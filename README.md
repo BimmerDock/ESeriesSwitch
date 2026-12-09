@@ -259,6 +259,7 @@ The app's log is in `C:\ProgramData\ESeriesSwitch\Logs\` (**Log files** button):
 |---|---|
 | `NET-0009: TIMEOUT` when INPA / Tool32 starts | EDIABAS is set to ICOM, but no ICOM is connected or the ICOM is still reserved by ISTA+. Connect the ICOM (ignition on) and check that the **ICOM IP address** matches the one in the ESeries Link / ITool Radar (with the Link running, the **Use &lt;address&gt;** button fixes it), or click **Offline**. If ISTA+ was used before, release the ICOM in the ESeries Link / ITool Radar or unplug it for about 10 seconds. |
 | ISTA+ misbehaves after switching to ISTA+ mode | Restart the computer so that every process and service starts with the clean environment. |
+| `IFH-0009`, `IFH-0018` or other IFH errors, a tool hangs while connecting | The EDIABAS background processes (`ebas32.exe`, `ifhsrv32.exe`…) are stuck, typically after a tool was killed during communication. Click **Restart EDIABAS** on the interface card instead of restarting the computer; they start again with the next INPA / Tool32 / NCS Expert / WinKFP. |
 | A tool still sees the old setting | Programs that were already running keep their old environment. Restart the program or the computer. |
 | Warning about user variables | `EDIABAS_CONFIG_DIR` or the EDIABAS folder is also set among your **user** variables, which can override the system ones. Remove it by hand under *Environment Variables* → *User variables*. |
 
@@ -302,7 +303,9 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
-- **1.8.1** (in progress)
+- **1.9.0** (in progress)
+  - **Restart EDIABAS** on the interface card: stops the stuck EDIABAS background processes (IFH errors such as IFH-0009 / IFH-0018) instead of a reboot; asks first if INPA, Tool32, NCS Expert, WinKFP, ISTA+ or the ESeries Studio is running
+- **1.8.1**
   - Fixed: the interface card did not follow a change made by the ESeries Link (or another program) until *Refresh*, e.g. when EDIABAS was switched to ICOM after the Link asked. The card now follows the INI files themselves.
   - Log files (`C:\ProgramData\ESeriesSwitch\Logs`, **Log files** button), kept 30 days
   - Backups older than 30 days are removed at start (the newest 5 of every file are always kept)
