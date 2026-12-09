@@ -303,7 +303,9 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
-- **1.9.0** (készül)
+- **1.9.1**
+  - Az ICOM-tippek már csak az ESeries Linkre hivatkoznak (az ITool Radar kikerült)
+- **1.9.0**
   - **EDIABAS újraindítása** az interfészkártyán: a gép újraindítása helyett leállítja a beragadt EDIABAS-háttérfolyamatokat (IFH-hibák, pl. IFH-0009 / IFH-0018); előbb rákérdez, ha fut az INPA, a Tool32, az NCS Expert, a WinKFP, az ISTA+ vagy az ESeries Studio
 - **1.8.1**
   - Javítva: az interfészkártya nem követte az ESeries Link (vagy más program) módosítását a *Frissítés* gombig, pl. amikor a Link kérdése után az EDIABAS ICOM-ra állt. A kártya most magukat az INI-fájlokat figyeli.

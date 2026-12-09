@@ -303,7 +303,9 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
-- **1.9.0** (in progress)
+- **1.9.1**
+  - The ICOM hints point only to the ESeries Link (ITool Radar is no longer mentioned)
+- **1.9.0**
   - **Restart EDIABAS** on the interface card: stops the stuck EDIABAS background processes (IFH errors such as IFH-0009 / IFH-0018) instead of a reboot; asks first if INPA, Tool32, NCS Expert, WinKFP, ISTA+ or the ESeries Studio is running
 - **1.8.1**
   - Fixed: the interface card did not follow a change made by the ESeries Link (or another program) until *Refresh*, e.g. when EDIABAS was switched to ICOM after the Link asked. The card now follows the INI files themselves.
