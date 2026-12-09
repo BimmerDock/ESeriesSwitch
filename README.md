@@ -144,7 +144,8 @@ All three files are in the EDIABAS `BIN` folder.
 When the [ESeries Link](https://github.com/BimmerDock/ESeriesLink) is installed, the interface card also shows **ICOM in the ESeries Link**: the ICOMs it sees, who reserved them (*reserved by you*, or the program holding it, e.g. ISTA) and the car's battery voltage. It follows the Link live; when the Link is not running, the last state it saw is shown in grey with its time. The Switch reads this from `C:\ProgramData\BimmerDock\link-state.json` and never searches the network itself.
 
 - If EDIABAS is on ICOM but its address differs from the ICOM you reserved in the Link, a **Use &lt;address&gt;** button writes it to `Rplus.ini` (the Link can also do this by itself on reserve; see its settings).
-- Switching to **ISTA+** while the Link still holds an ICOM asks first: ISTA+ cannot use the ICOM until it is released in the Link.
+- With ESeries Link 0.4 or newer, a **Reserve** / **Release** button asks the Link to reserve the first free ICOM or release the one it holds. The Link logs who asked.
+- Switching to **ISTA+** while the Link still holds an ICOM asks first: ISTA+ cannot use the ICOM until it is released in the Link. With Link 0.4 or newer, **Yes** releases it in the Link and then switches.
 
 Without the ESeries Link nothing changes: the panel stays hidden.
 
@@ -299,6 +300,9 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
+- **Next** (in progress, needs ESeries Link 0.4)
+  - Reserve / Release button in the *ICOM in the ESeries Link* panel: the Link reserves or releases the ICOM
+  - Switching to ISTA+ while the Link holds an ICOM offers to release it first (Yes: release, then switch; No: switch anyway; Cancel)
 - **1.7.0**
   - Works together with the [ESeries Link](https://github.com/BimmerDock/ESeriesLink): the interface card shows the ICOMs it sees (reserved by you / by ISTA, battery), and the address of the ICOM reserved in the Link is one click away
   - Switching to ISTA+ warns while the ESeries Link still holds an ICOM (ISTA+ cannot use it until it is released)

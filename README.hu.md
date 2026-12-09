@@ -144,7 +144,8 @@ Mindhárom fájl az EDIABAS `BIN` mappájában van.
 Ha az [ESeries Link](https://github.com/BimmerDock/ESeriesLink) is fent van, az interfészkártyán megjelenik az **ICOM az ESeries Linkben** panel: a Link által látott ICOM-ok, hogy ki foglalja őket (*te foglaltad*, vagy a program, amelyik fogja, pl. az ISTA), és az autó akkufeszültsége. Élőben követi a Linket; ha a Link nem fut, szürkén az utoljára látott állapotot mutatja, az időponttal. A Switch ezt a `C:\ProgramData\BimmerDock\link-state.json` fájlból olvassa, maga nem keres a hálózaton.
 
 - Ha az EDIABAS ICOM-on van, de más címmel, mint a Linkben lefoglalt ICOM, a **&lt;cím&gt; beírása** gomb beírja a `Rplus.ini`-be (a Link foglaláskor ezt magától is meg tudja csinálni, lásd a beállításait).
-- Ha ISTA+-ra váltasz, miközben a Link még foglal egy ICOM-ot, előbb rákérdez: az ISTA+ addig nem tudja használni az ICOM-ot, amíg a Linkben fel nem szabadítod.
+- ESeries Link 0.4-től a **Foglalás** / **Felszabadítás** gombbal a Link lefoglalja az első szabad ICOM-ot, vagy felszabadítja azt, amit foglal. A Link naplózza, ki kérte.
+- Ha ISTA+-ra váltasz, miközben a Link még foglal egy ICOM-ot, előbb rákérdez: az ISTA+ addig nem tudja használni az ICOM-ot, amíg a Linkben fel nem szabadítod. Link 0.4-től az **Igen** felszabadítja a Linkben, aztán vált.
 
 ESeries Link nélkül semmi nem változik: a panel rejtve marad.
 
@@ -299,6 +300,9 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
+- **Következő** (készül, ESeries Link 0.4 kell hozzá)
+  - Foglalás / Felszabadítás gomb az *ICOM az ESeries Linkben* panelen: a Link foglalja le vagy szabadítja fel az ICOM-ot
+  - ISTA+-ra váltáskor, ha a Link foglal ICOM-ot, felajánlja, hogy előbb felszabadítja (Igen: felszabadítás, aztán váltás; Nem: váltás így is; Mégse)
 - **1.7.0**
   - Együttműködik az [ESeries Linkkel](https://github.com/BimmerDock/ESeriesLink): az interfészkártyán látszanak az általa látott ICOM-ok (te foglaltad / az ISTA foglalja, akku), és a Linkben lefoglalt ICOM címe egy kattintással beírható
   - ISTA+-ra váltáskor figyelmeztet, ha az ESeries Link még foglal egy ICOM-ot (az ISTA+ addig nem tudja használni)

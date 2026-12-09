@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using BimmerDock.Shared;
 using ESeriesSwitch.Localization;
 using ESeriesSwitch.Services;
 
@@ -29,7 +30,7 @@ namespace ESeriesSwitch
                 FitToScreen();
                 RefreshStatus();
                 // The ESeries Link's state file: the ICOM card follows it live
-                _linkWatcher = new BimmerDock.Shared.LinkStateWatcher();
+                _linkWatcher = new LinkStateWatcher();
                 _linkWatcher.Changed += state => Dispatcher.BeginInvoke(() => OnLinkState(state));
                 _update = await UpdateChecker.CheckAsync();
                 ShowUpdate();
@@ -400,8 +401,8 @@ namespace ESeriesSwitch
 
         InterfaceKind _interfaceKind = InterfaceKind.Other;
         string _loadedHost = "";
-        BimmerDock.Shared.LinkStateWatcher? _linkWatcher;
-        BimmerDock.Shared.LinkState? _linkState;
+        LinkStateWatcher? _linkWatcher;
+        LinkState? _linkState;
 
         protected override void OnClosed(EventArgs e)
         {
@@ -411,7 +412,7 @@ namespace ESeriesSwitch
 
         string? _linkReservations;
 
-        void OnLinkState(BimmerDock.Shared.LinkState? state)
+        void OnLinkState(LinkState? state)
         {
             _linkState = state;
             // A reservation or an address changed: the Link may have changed EDIABAS too, so read it again (unless an
@@ -434,7 +435,7 @@ namespace ESeriesSwitch
                 return;
             }
             LinkPanel.Visibility = Visibility.Visible;
-            bool live = BimmerDock.Shared.LinkStateFile.IsLive(state, DateTimeOffset.UtcNow);
+            bool live = LinkStateFile.IsLive(state, DateTimeOffset.UtcNow);
 
             var devices = state.Devices.OrderByDescending(d => d.ReservedHere).ThenByDescending(d => d.Responding).Take(3).ToList();
             var lines = devices.Select(LinkInfo.Describe).ToList();
@@ -459,6 +460,49 @@ namespace ESeriesSwitch
             {
                 UseLinkAddressButton.Visibility = Visibility.Collapsed;
             }
+
+            // Reserve / release through the Link: the ICOM reserved here, otherwise the first free one that answers
+            var target = !LinkInfo.TakesCommands(state) ? null
+                : reserved ?? state.Devices.FirstOrDefault(d => d.Responding && d.Reservation == LinkReservation.Free);
+            if (target != null && !_linkCommandRunning)
+            {
+                bool release = target.ReservedHere;
+                LinkActionButton.Content = Loc.T(release ? "LinkRelease" : "LinkReserve");
+                LinkActionButton.ToolTip = LinkInfo.Name(target);
+                LinkActionButton.Tag = (release ? LinkCommand.Release : LinkCommand.Reserve, target);
+                LinkActionButton.Visibility = Visibility.Visible;
+            }
+            else if (!_linkCommandRunning)
+            {
+                LinkActionButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        bool _linkCommandRunning;
+
+        async void LinkAction_Click(object sender, RoutedEventArgs e)
+        {
+            if (LinkActionButton.Tag is not (LinkCommand command, LinkDevice device) || _linkState is not { } state)
+                return;
+            _linkCommandRunning = true;
+            LinkActionButton.IsEnabled = false;
+            ShowLinkStatus(Loc.T(command == LinkCommand.Reserve ? "LinkReserving" : "LinkReleasing", LinkInfo.Name(device)), "TextFillColorSecondaryBrush");
+            var response = await Task.Run(() => LinkInfo.Send(state, command, device));
+            _linkCommandRunning = false;
+            LinkActionButton.IsEnabled = true;
+            if (response.Ok)
+                ShowLinkStatus(Loc.T(command == LinkCommand.Reserve ? "LinkReservedDone" : "LinkReleasedDone", LinkInfo.Name(device)), "IstaBrush");
+            else
+                ShowLinkStatus(Loc.T("LinkCommandFailed", LinkInfo.Explain(response)), "MixedBrush");
+            // The state file follows in a moment; until then show what is known
+            UpdateLinkPanel();
+        }
+
+        void ShowLinkStatus(string text, string brushKey)
+        {
+            LinkStatus.Text = text;
+            LinkStatus.Foreground = (Brush)FindResource(brushKey);
+            LinkStatus.Visibility = Visibility.Visible;
         }
 
         void UseLinkAddress_Click(object sender, RoutedEventArgs e)
@@ -816,8 +860,7 @@ namespace ESeriesSwitch
         async Task SwitchTo(ToolMode target)
         {
             // ISTA+ cannot use an ICOM the ESeries Link still holds
-            if (target == ToolMode.Ista && LinkInfo.IstaWarning() is { } warning
-                && MessageBox.Show(this, warning, Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            if (target == ToolMode.Ista && !LinkInfo.ConfirmIsta((text, buttons, image) => MessageBox.Show(this, text, Title, buttons, image)))
                 return;
 
             SetBusy(true);

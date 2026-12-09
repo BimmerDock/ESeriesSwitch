@@ -41,8 +41,8 @@
     <ProjectReference Include="$(BimmerDockCommonDir)src\BimmerDock.Shared\BimmerDock.Shared.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalBimmerDockCommon)' != 'true'">
-    <PackageReference Include="BimmerDock.Ediabas" Version="0.2.0" />
-    <PackageReference Include="BimmerDock.Shared" Version="0.2.0" />
+    <PackageReference Include="BimmerDock.Ediabas" Version="0.3.0" />
+    <PackageReference Include="BimmerDock.Shared" Version="0.3.0" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="BimmerDock.Ediabas" />

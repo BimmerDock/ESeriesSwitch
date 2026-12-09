@@ -68,8 +68,7 @@ namespace ESeriesSwitch
             }
 
             // ISTA+ cannot use an ICOM the ESeries Link still holds
-            if (target == ToolMode.Ista && LinkInfo.IstaWarning() is { } warning
-                && Message(warning, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            if (target == ToolMode.Ista && !LinkInfo.ConfirmIsta(Message))
                 return true;
 
             try
