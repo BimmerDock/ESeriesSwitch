@@ -300,7 +300,7 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
-- **Következő** (készül, ESeries Link 0.4 kell hozzá)
+- **1.8.0** (az új gombokhoz ESeries Link 0.4 vagy újabb kell)
   - Foglalás / Felszabadítás gomb az *ICOM az ESeries Linkben* panelen: a Link foglalja le vagy szabadítja fel az ICOM-ot
   - ISTA+-ra váltáskor, ha a Link foglal ICOM-ot, felajánlja, hogy előbb felszabadítja (Igen: felszabadítás, aztán váltás; Nem: váltás így is; Mégse)
 - **1.7.0**

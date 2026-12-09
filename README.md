@@ -300,7 +300,7 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
-- **Next** (in progress, needs ESeries Link 0.4)
+- **1.8.0** (the new buttons need ESeries Link 0.4 or newer)
   - Reserve / Release button in the *ICOM in the ESeries Link* panel: the Link reserves or releases the ICOM
   - Switching to ISTA+ while the Link holds an ICOM offers to release it first (Yes: release, then switch; No: switch anyway; Cancel)
 - **1.7.0**
