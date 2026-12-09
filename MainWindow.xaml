@@ -412,6 +412,8 @@
                         Content="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}"/>
                 <Button Margin="8,0,0,0" Click="OpenBackups_Click"
                         Content="{Binding [OpenBackups], Source={x:Static loc:Loc.Instance}}"/>
+                <Button Margin="8,0,0,0" Click="OpenLogs_Click"
+                        Content="{Binding [OpenLogs], Source={x:Static loc:Loc.Instance}}"/>
                 <Button Margin="8,0,0,0" Click="About_Click"
                         Content="{Binding [About], Source={x:Static loc:Loc.Instance}}"/>
             </StackPanel>

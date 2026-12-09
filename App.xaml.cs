@@ -11,6 +11,16 @@ namespace ESeriesSwitch
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            Log.Start(string.Join(" ", e.Args));
+            DispatcherUnhandledException += (_, args) => Log.Error("Unhandled exception", args.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception", args.ExceptionObject as Exception);
+            // Backups older than 30 days go, the newest 5 of each file always stay
+            _ = Task.Run(() =>
+            {
+                int removed = BimmerDock.Ediabas.BackupCleanup.Prune(EnvironmentSwitcher.BackupDir, BimmerDock.Ediabas.BackupCleanup.DefaultMaxAge);
+                if (removed > 0)
+                    Log.Info($"{removed} backups older than 30 days removed");
+            });
             // INI backups stay in the Switch's own folder, next to its environment backups
             IniFile.BackupDirectory = EnvironmentSwitcher.BackupDir;
             Loc.Instance.SetLanguage(AppSettings.LoadLanguage());

@@ -407,6 +407,7 @@ namespace ESeriesSwitch
         protected override void OnClosed(EventArgs e)
         {
             _linkWatcher?.Dispose();
+            StopIniWatch();
             base.OnClosed(e);
         }
 
@@ -420,7 +421,7 @@ namespace ESeriesSwitch
             string reservations = state == null ? "" : string.Join("|", state.Devices.Select(d => $"{d.Key},{d.Address},{d.Reservation},{d.ReservedHere}"));
             bool changed = reservations != _linkReservations;
             _linkReservations = reservations;
-            if (changed && !SaveHostButton.IsEnabled && !HostBox.IsKeyboardFocusWithin)
+            if (changed && !EditingHost)
                 RefreshInterface();
             else
                 UpdateLinkPanel();
@@ -488,6 +489,7 @@ namespace ESeriesSwitch
             LinkActionButton.IsEnabled = false;
             ShowLinkStatus(Loc.T(command == LinkCommand.Reserve ? "LinkReserving" : "LinkReleasing", LinkInfo.Name(device)), "TextFillColorSecondaryBrush");
             var response = await Task.Run(() => LinkInfo.Send(state, command, device));
+            Log.Info($"ESeries Link {command} {LinkInfo.Name(device)} (button): {response.Result}{(response.Message is { } m ? " – " + m : "")}");
             _linkCommandRunning = false;
             LinkActionButton.IsEnabled = true;
             if (response.Ok)
@@ -511,11 +513,12 @@ namespace ESeriesSwitch
                 return;
             try
             {
+                OwnIniChange();
                 EdiabasConfig.SetIcomHost(address);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                IniWriteFailed(ex);
                 return;
             }
             RefreshInterface();
@@ -570,6 +573,13 @@ namespace ESeriesSwitch
             RefreshHost();
             RefreshNfs(value);
             UpdateLinkPanel();
+            NoteEdiabas();
+        }
+
+        void IniWriteFailed(Exception ex)
+        {
+            Log.Error("Writing EDIABAS failed", ex);
+            MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         // WinKFP / NFS: NFS.INI [INSTANZ] should use the same interface as EDIABAS
@@ -603,12 +613,13 @@ namespace ESeriesSwitch
             try
             {
                 var ediabasInterface = EdiabasConfig.ReadInterface();
+                OwnIniChange();
                 if (ediabasInterface != null)
                     NfsConfig.SyncWith(ediabasInterface);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                IniWriteFailed(ex);
             }
             RefreshInterface();
         }
@@ -678,11 +689,12 @@ namespace ESeriesSwitch
 
             try
             {
+                OwnIniChange();
                 EdiabasConfig.SetEnetVariant(variant);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                IniWriteFailed(ex);
             }
             RefreshInterface();
         }
@@ -781,6 +793,7 @@ namespace ESeriesSwitch
 
             try
             {
+                OwnIniChange();
                 switch (_interfaceKind)
                 {
                     case InterfaceKind.Icom: EdiabasConfig.SetIcomHost(value); break;
@@ -790,7 +803,7 @@ namespace ESeriesSwitch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                IniWriteFailed(ex);
                 return;
             }
 
@@ -806,13 +819,14 @@ namespace ESeriesSwitch
 
             try
             {
+                OwnIniChange();
                 EdiabasConfig.SetInterface(kind);
                 // WinKFP / NFS follows the EDIABAS interface (no-op if NFS is not installed)
                 NfsConfig.SyncWith(EdiabasConfig.InterfaceValue(kind));
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("ErrIniWrite", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                IniWriteFailed(ex);
             }
             RefreshInterface();
         }
@@ -921,6 +935,12 @@ namespace ESeriesSwitch
         {
             Directory.CreateDirectory(EnvironmentSwitcher.BackupDir);
             Process.Start(new ProcessStartInfo("explorer.exe", EnvironmentSwitcher.BackupDir) { UseShellExecute = true });
+        }
+
+        void OpenLogs_Click(object sender, RoutedEventArgs e)
+        {
+            Directory.CreateDirectory(Log.Folder);
+            Process.Start(new ProcessStartInfo("explorer.exe", Log.Folder) { UseShellExecute = true });
         }
 
         void About_Click(object sender, RoutedEventArgs e)

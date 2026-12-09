@@ -239,7 +239,9 @@ A gyorsváltás ugyanazt csinálja, mint az ablak: átvált, elrejti vagy vissza
 
 ## Mentések és visszaállítás
 
-A mentések helye: `C:\ProgramData\ESeriesSwitch\Backups\`. A **Mentések mappája** gombbal nyithatod meg.
+A mentések helye: `C:\ProgramData\ESeriesSwitch\Backups\`. A **Mentések mappája** gombbal nyithatod meg. A 30 napnál régebbi mentések az app indulásakor törlődnek, de fájlonként az 5 legújabb mindig megmarad.
+
+Az app naplója: `C:\ProgramData\ESeriesSwitch\Logs\` (**Naplófájlok** gomb): naponta egy fájl a váltásokkal, minden EDIABAS-változással (azokkal is, amiket más program, pl. az ESeries Link csinált), és az ESeries Linknek küldött parancsokkal. A 30 napnál régebbi naplók az app indulásakor törlődnek.
 
 - `backup_ÉÉÉÉHHNN_ÓÓPPMM.json`: a környezeti változók állapota **a váltás előtt**: `Path`, `PathKind`, `EdiabasConfigDir`.
 - `EDIABAS_…`, `Rplus_…`, `obd_…` és `NFS_ÉÉÉÉHHNN_ÓÓPPMM.INI`: a fájl másolata **az interfész vagy egy kapcsolati beállítás módosítása előtt**.
@@ -300,6 +302,10 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
+- **1.8.1** (készül)
+  - Javítva: az interfészkártya nem követte az ESeries Link (vagy más program) módosítását a *Frissítés* gombig, pl. amikor a Link kérdése után az EDIABAS ICOM-ra állt. A kártya most magukat az INI-fájlokat figyeli.
+  - Naplófájlok (`C:\ProgramData\ESeriesSwitch\Logs`, **Naplófájlok** gomb), 30 napig maradnak meg
+  - A 30 napnál régebbi mentések induláskor törlődnek (fájlonként az 5 legújabb mindig megmarad)
 - **1.8.0** (az új gombokhoz ESeries Link 0.4 vagy újabb kell)
   - Foglalás / Felszabadítás gomb az *ICOM az ESeries Linkben* panelen: a Link foglalja le vagy szabadítja fel az ICOM-ot
   - ISTA+-ra váltáskor, ha a Link foglal ICOM-ot, felajánlja, hogy előbb felszabadítja (Igen: felszabadítás, aztán váltás; Nem: váltás így is; Mégse)

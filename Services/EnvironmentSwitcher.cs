@@ -47,7 +47,20 @@ namespace ESeriesSwitch.Services
         }
 
         /// <summary>Switches to the given mode. Returns the path of the backup file.</summary>
-        public static string SwitchTo(ToolMode target) => EdiabasEnvironment.SwitchTo(target, BackupDir);
+        public static string SwitchTo(ToolMode target)
+        {
+            try
+            {
+                var backup = EdiabasEnvironment.SwitchTo(target, BackupDir);
+                Log.Info($"Switched to {target} (backup {Path.GetFileName(backup)})");
+                return backup;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Switching to {target} failed", ex);
+                throw;
+            }
+        }
 
         public static void RestartComputer()
         {

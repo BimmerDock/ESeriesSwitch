@@ -87,6 +87,7 @@
             ["RestartNow"] = "Restart now",
             ["Refresh"] = "Refresh",
             ["OpenBackups"] = "Backups folder",
+            ["OpenLogs"] = "Log files",
             ["About"] = "About",
 
             // Desktop shortcuts
@@ -253,6 +254,7 @@
             ["RestartNow"] = "Újraindítás most",
             ["Refresh"] = "Frissítés",
             ["OpenBackups"] = "Mentések mappája",
+            ["OpenLogs"] = "Naplófájlok",
             ["About"] = "Névjegy",
 
             // Desktop shortcuts

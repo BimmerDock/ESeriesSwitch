@@ -63,6 +63,7 @@ namespace ESeriesSwitch.Services
                 return ask(Loc.T("LinkIstaWarning", name), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
             var answer = ask(Loc.T("LinkIstaRelease", name), MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+            Log.Info($"Switch to ISTA+ while the ESeries Link holds {name}: {answer}");
             if (answer == MessageBoxResult.No)
                 return true;
             if (answer != MessageBoxResult.Yes)
@@ -78,6 +79,7 @@ namespace ESeriesSwitch.Services
             {
                 Mouse.OverrideCursor = null;
             }
+            Log.Info($"ESeries Link Release {name} (before ISTA+): {response.Result}{(response.Message is { } m ? " – " + m : "")}");
             return response.Ok
                 || ask(Loc.T("LinkIstaReleaseFailed", name, Explain(response)), MessageBoxButton.YesNo, MessageBoxImage.Warning)
                     == MessageBoxResult.Yes;

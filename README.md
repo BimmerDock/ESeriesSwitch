@@ -239,7 +239,9 @@ A quick switch does the same as the window: it switches the mode, hides or resto
 
 ## Backups and restoring
 
-Backups are stored in `C:\ProgramData\ESeriesSwitch\Backups\`. Open this folder with the **Backups folder** button.
+Backups are stored in `C:\ProgramData\ESeriesSwitch\Backups\`. Open this folder with the **Backups folder** button. Backups older than 30 days are removed when the app starts, but the newest 5 of every file are always kept.
+
+The app's log is in `C:\ProgramData\ESeriesSwitch\Logs\` (**Log files** button): one file per day with the switches, every EDIABAS change (also the ones made by another program, e.g. the ESeries Link) and the commands sent to the ESeries Link. Logs older than 30 days are removed when the app starts.
 
 - `backup_YYYYMMDD_HHMMSS.json` contains the environment **before** a switch: `Path`, `PathKind` and `EdiabasConfigDir`.
 - `EDIABAS_…`, `Rplus_…`, `obd_…` and `NFS_YYYYMMDD_HHMMSS.INI` contain a copy of the file **before** an interface or connection setting change.
@@ -300,6 +302,10 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
+- **1.8.1** (in progress)
+  - Fixed: the interface card did not follow a change made by the ESeries Link (or another program) until *Refresh*, e.g. when EDIABAS was switched to ICOM after the Link asked. The card now follows the INI files themselves.
+  - Log files (`C:\ProgramData\ESeriesSwitch\Logs`, **Log files** button), kept 30 days
+  - Backups older than 30 days are removed at start (the newest 5 of every file are always kept)
 - **1.8.0** (the new buttons need ESeries Link 0.4 or newer)
   - Reserve / Release button in the *ICOM in the ESeries Link* panel: the Link reserves or releases the ICOM
   - Switching to ISTA+ while the Link holds an ICOM offers to release it first (Yes: release, then switch; No: switch anyway; Cancel)
