@@ -77,6 +77,9 @@ namespace ESeriesSwitch
                 return true;
             }
 
+            if (!EdiabasProcesses.ConfirmNoToolRunning(Message))
+                return true;
+
             // ISTA+ cannot use an ICOM the ESeries Link still holds
             if (target == ToolMode.Ista && !LinkInfo.ConfirmIsta(Message))
                 return true;

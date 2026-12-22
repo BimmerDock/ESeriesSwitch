@@ -51,6 +51,7 @@ So the legacy tools only work **with** the environment variables, and ISTA+ only
 - **EDIABAS interface selection** (ICOM, ENET, K+DCAN or Offline), with the ICOM IP, the ENET address and the K+DCAN COM port editable in the app.
 - **Works with the [ESeries Link](https://github.com/BimmerDock/ESeriesLink)** (free ICOM finder and reservation tool): the interface card shows the ICOMs it sees, the address of the ICOM reserved there is one click away, and switching to ISTA+ warns while the Link still holds an ICOM ([details below](#with-the-eseries-link)).
 - **WinKFP / NFS**: `NFS.INI` automatically uses the same interface as EDIABAS, so NFS starts without an OPPS ([details below](#winkfp--nfs)). Offline avoids the `NET-0009: TIMEOUT` error when no ICOM is connected ([details below](#ediabas-interface-icom--enet--kdcan--offline)).
+- **No switching while a tool is running**: if ISTA+ or an E-series tool (INPA, Tool32, NCS Expert, WinKFP…) is open, the app tells you which one and does not switch until you close it.
 - **Restart offer** after switching.
 - **Desktop shortcuts** (optional): the E-series shortcuts disappear while ISTA+ is active, and the F/G-series ones (ISTA+, E-Sys) while E-series mode is, so you can see the mode at a glance ([details below](#desktop-shortcuts-optional)).
 - **Quick switch** without opening the window: taskbar right-click menu, or a desktop shortcut with the Ctrl+Alt+S hotkey ([details below](#quick-switch)).
@@ -303,6 +304,8 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
+- **1.9.2**
+  - Switching is refused while ISTA+ or an E-series tool (INPA, Tool32, NCS Expert, WinKFP / NFS, Best/2, NCS Dummy, BMW Coding Tool, ESeries Studio) is running: the app names the programs to close. This applies to the window and the quick switch, in both directions.
 - **1.9.1**
   - The ICOM hints point only to the ESeries Link (ITool Radar is no longer mentioned)
 - **1.9.0**

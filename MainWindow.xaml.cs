@@ -873,6 +873,9 @@ namespace ESeriesSwitch
 
         async Task SwitchTo(ToolMode target)
         {
+            if (!EdiabasProcesses.ConfirmNoToolRunning((text, buttons, image) => MessageBox.Show(this, text, Title, buttons, image)))
+                return;
+
             // ISTA+ cannot use an ICOM the ESeries Link still holds
             if (target == ToolMode.Ista && !LinkInfo.ConfirmIsta((text, buttons, image) => MessageBox.Show(this, text, Title, buttons, image)))
                 return;

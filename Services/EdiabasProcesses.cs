@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
+using ESeriesSwitch.Localization;
 
 namespace ESeriesSwitch.Services
 {
@@ -23,6 +25,12 @@ namespace ESeriesSwitch.Services
             ("INPALOAD", "INPA"), ("INPA", "INPA"), ("INPA_IST", "INPA"), ("Tool32", "Tool32"),
             ("NCSEXPER", "NCS Expert"), ("winkfp", "WinKFP"), ("winkfpt", "WinKFP"), ("nfs", "WinKFP / NFS"),
             ("Best2Win", "Best/2"), ("ISTAGUI", "ISTA+"), ("ESeriesStudio", "ESeries Studio"),
+        ];
+
+        // E-series tools that only matter for switching modes, not for restarting EDIABAS
+        static readonly (string Process, string Name)[] SwitchOnlyToolNames =
+        [
+            ("NcsDummy", "NCS Dummy"), ("BMW Coding Tool", "BMW Coding Tool"),
         ];
 
         /// <summary>The EDIABAS background processes running from the E-series EDIABAS\BIN folder.</summary>
@@ -53,10 +61,28 @@ namespace ESeriesSwitch.Services
         }
 
         /// <summary>Names of the running programs that use EDIABAS (each once).</summary>
-        public static List<string> RunningTools()
+        public static List<string> RunningTools() => FindRunning(ToolNames);
+
+        /// <summary>
+        /// The modes must not be switched while ISTA+ or an E-series tool is running: it keeps working with the old
+        /// environment. Tells the user which programs to close and returns false while any of them is running.
+        /// </summary>
+        public static bool ConfirmNoToolRunning(Func<string, MessageBoxButton, MessageBoxImage, MessageBoxResult> show)
+        {
+            var tools = FindRunning([.. ToolNames, .. SwitchOnlyToolNames]);
+            if (tools.Count == 0)
+                return true;
+
+            var names = string.Join(", ", tools);
+            Log.Info($"Switching refused, still running: {names}");
+            show(Loc.T("SwitchToolsRunning", names), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
+        static List<string> FindRunning(IEnumerable<(string Process, string Name)> tools)
         {
             var names = new List<string>();
-            foreach (var (processName, name) in ToolNames)
+            foreach (var (processName, name) in tools)
             {
                 var processes = Process.GetProcessesByName(processName);
                 if (processes.Length > 0 && !names.Contains(name))

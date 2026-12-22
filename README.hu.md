@@ -51,6 +51,7 @@ Az **ESeriesSwitch** ezt egy kattintással, biztonságosan elvégzi, és egy pil
 - **EDIABAS interfész kiválasztása** (ICOM, ENET, K+DCAN vagy Offline), az ICOM IP-címe, az ENET cím és a K+DCAN COM port az appban szerkeszthető.
 - **Együttműködik az [ESeries Linkkel](https://github.com/BimmerDock/ESeriesLink)** (ingyenes ICOM-kereső és -foglaló): az interfészkártyán látszanak az általa látott ICOM-ok, a Linkben lefoglalt ICOM címe egy kattintással beírható, és ISTA+-ra váltáskor figyelmeztet, ha a Link még foglal ICOM-ot ([részletek lent](#az-eseries-linkkel)).
 - **WinKFP / NFS**: az `NFS.INI` automatikusan ugyanazt az interfészt használja, mint az EDIABAS, így az NFS OPPS nélkül is elindul ([részletek lent](#winkfp--nfs)). Az Offline megelőzi a `NET-0009: TIMEOUT` hibát, ha nincs ICOM csatlakoztatva ([részletek lent](#ediabas-interfész-icom--enet--kdcan--offline)).
+- **Futó program mellett nem vált**: ha nyitva van az ISTA+ vagy egy E-szériás tool (INPA, Tool32, NCS Expert, WinKFP…), az app kiírja, melyik az, és addig nem vált, amíg be nem zárod.
 - **Újraindítás felajánlása** váltás után.
 - **Asztali parancsikonok** (opcionális): ISTA+ módban az E-szériás, E-szériás módban az F/G szériás (ISTA+, E-Sys) parancsikonok tűnnek el, így ránézésre látod, melyik mód aktív ([részletek lent](#asztali-parancsikonok-opcionális)).
 - **Gyorsváltás** az ablak megnyitása nélkül: a tálcaikon jobb klikkes menüjéből, vagy asztali parancsikonnal és Ctrl+Alt+S gyorsbillentyűvel ([részletek lent](#gyorsváltás)).
@@ -303,6 +304,8 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
+- **1.9.2**
+  - Nem lehet váltani, amíg fut az ISTA+ vagy egy E-szériás tool (INPA, Tool32, NCS Expert, WinKFP / NFS, Best/2, NCS Dummy, BMW Coding Tool, ESeries Studio): az app kiírja, mit kell bezárni. Az ablakban és a gyorsváltásnál is így működik, mindkét irányban.
 - **1.9.1**
   - Az ICOM-tippek már csak az ESeries Linkre hivatkoznak (az ITool Radar kikerült)
 - **1.9.0**
