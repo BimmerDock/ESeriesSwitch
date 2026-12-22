@@ -45,7 +45,7 @@ namespace ESeriesSwitch.Services
         // The app's own quick-switch shortcut is never listed
         const string OwnExeName = "ESeriesSwitch.exe";
 
-        public static string StoreDir { get; } = Path.Combine(
+        public static string StoreDir { get; } = AppInfo.TestFolder is { } test ? Path.Combine(test, "HiddenShortcuts") : Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "ESeriesSwitch", "HiddenShortcuts");
 
@@ -56,7 +56,7 @@ namespace ESeriesSwitch.Services
 
         public static string KeyOf(DesktopLocation location, string fileName) => $"{location}|{fileName}";
 
-        static string DesktopDir(DesktopLocation location) => Environment.GetFolderPath(
+        static string DesktopDir(DesktopLocation location) => AppInfo.TestFolder is { } test ? Path.Combine(test, "Desktop" + location) : Environment.GetFolderPath(
             location == DesktopLocation.User
                 ? Environment.SpecialFolder.DesktopDirectory
                 : Environment.SpecialFolder.CommonDesktopDirectory);
@@ -128,9 +128,25 @@ namespace ESeriesSwitch.Services
             _ => null
         };
 
-        /// <summary>Applies <see cref="KeysToHide"/> for the mode. Null if the partial state left everything as it is.</summary>
-        public static ShortcutSyncResult? ApplyForMode(SettingsData settings, ToolMode mode) =>
-            KeysToHide(settings, mode) is { } keys ? Sync(keys) : null;
+        /// <summary>
+        /// With two ISTA+ versions: the shortcuts of the one that is not active, recognised by where they point to.
+        /// None when only one is installed or it cannot be told which one is active.
+        /// </summary>
+        public static List<ShortcutItem> OfInactiveIsta(IReadOnlyList<IstaInstallation> istas, IstaKind? active) =>
+            istas.Count < 2 || active == null || istas.All(i => i.Kind != active)
+                ? []
+                : List().Where(item => istas.Any(i => i.Kind != active && i.Owns(item.Target))).ToList();
+
+        /// <summary>
+        /// Applies <see cref="KeysToHide"/> for the mode, plus the shortcuts of the inactive ISTA+ in both modes.
+        /// Null if the partial state left everything as it is.
+        /// </summary>
+        public static ShortcutSyncResult? ApplyForMode(SettingsData settings, ToolMode mode, IEnumerable<string> inactiveIstaKeys)
+        {
+            if (KeysToHide(settings, mode) is not { } keys)
+                return null;
+            return Sync(settings.HideInactiveIstaShortcuts ? [.. keys, .. inactiveIstaKeys] : keys);
+        }
 
         /// <summary>
         /// Brings the desktop in line with the wanted state: the given shortcuts are moved away,
@@ -201,6 +217,15 @@ namespace ESeriesSwitch.Services
                         (int X, int Y)? position = positions.TryGetValue(parts[1], out var p) ? p : null;
 
                         Directory.CreateDirectory(StoreDir);
+                        // Put on the desktop again by an installer while its copy was hidden: the new one replaces the copy
+                        var older = manifest.Find(e => KeyOf(e.Location, e.FileName).Equals(key, StringComparison.OrdinalIgnoreCase));
+                        if (older != null && ReadTarget(source) is { Length: > 0 } target
+                            && target.Equals(ReadTarget(Path.Combine(StoreDir, older.StoredFile)), StringComparison.OrdinalIgnoreCase))
+                        {
+                            File.Move(source, Path.Combine(StoreDir, older.StoredFile), overwrite: true);
+                            hidden++;
+                            continue;
+                        }
                         var stored = UniqueStoreName(location, parts[1]);
                         File.Move(source, Path.Combine(StoreDir, stored));
                         manifest.Add(new Entry(location, parts[1], stored, position?.X, position?.Y));
@@ -231,7 +256,7 @@ namespace ESeriesSwitch.Services
         }
 
         /// <summary>Target of a .lnk file (via the Windows Script Host), null for .url files or on failure.</summary>
-        static string? ReadTarget(string path)
+        internal static string? ReadTarget(string path)
         {
             if (!path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
                 return null;

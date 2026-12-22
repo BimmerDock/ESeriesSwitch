@@ -25,6 +25,9 @@ namespace ESeriesSwitch.Services
         public List<string> FgShortcutKeys { get; set; } = [];
 
         public bool FgShortcutListExpanded { get; set; } = true;
+
+        /// <summary>With two ISTA+ versions: only show the desktop shortcuts of the active one.</summary>
+        public bool HideInactiveIstaShortcuts { get; set; } = true;
     }
 
     /// <summary>
@@ -33,7 +36,7 @@ namespace ESeriesSwitch.Services
     /// </summary>
     public static class AppSettings
     {
-        static string FilePath => Path.Combine(
+        static string FilePath => AppInfo.TestFolder is { } test ? Path.Combine(test, "settings.json") : Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "ESeriesSwitch", "settings.json");
 

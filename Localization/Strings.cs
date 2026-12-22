@@ -21,6 +21,19 @@
             ["PathContains"] = "✓  contains: {0}",
             ["PathMissing"] = "✗  does not contain the EDIABAS folder",
 
+            // ISTA+ versions card (only with two ISTA+ versions)
+            ["IstaVersionsHeader"] = "ISTA+ VERSIONS",
+            ["IstaStandalone"] = "Standalone",
+            ["IstaAos"] = "AOS",
+            ["IstaHint"] = "Both ISTA+ versions use the same registry settings, so only the highlighted one works properly. Click the other one to switch, then start that ISTA+. No restart is needed.",
+            ["IstaActiveLater"] = "In ISTA+ mode this version is active: {0}. You can switch between the two versions there.",
+            ["IstaMixed"] = "The settings of the two ISTA+ versions are mixed, usually after an installation. Click the version you want to use and the app puts them in order.",
+            ["IstaMixedLater"] = "The settings of the two ISTA+ versions are mixed, usually after an installation. Switch to ISTA+ mode to choose the version you want to use.",
+            ["IstaNoProfile"] = "The app has no saved settings of this version yet, so it cannot switch to it: {0}. It saves them by itself when it sees that version's settings on their own in the registry.",
+            ["IstaShortcutsToggle"] = "Only show the active version's shortcuts on the desktop",
+            ["IstaShortcutsHidden"] = "Hidden now: {0}",
+            ["IstaReadError"] = "The settings of the two ISTA+ versions cannot be read: {0}",
+
             // EDIABAS interface card
             ["InterfaceHeader"] = "EDIABAS INTERFACE",
             ["InterfaceIcomTitle"] = "ICOM",
@@ -195,6 +208,19 @@
             ["NotSet"] = "✗  nincs beállítva",
             ["PathContains"] = "✓  tartalmazza: {0}",
             ["PathMissing"] = "✗  nem tartalmazza az EDIABAS mappát",
+
+            // ISTA+ versions card (only with two ISTA+ versions)
+            ["IstaVersionsHeader"] = "ISTA+ VERZIÓK",
+            ["IstaStandalone"] = "Standalone",
+            ["IstaAos"] = "AOS",
+            ["IstaHint"] = "A két ISTA+ ugyanazokat a registry-beállításokat használja, ezért csak a kiemelt működik rendesen. A váltáshoz kattints a másikra, aztán indítsd el azt az ISTA+-t. A gépet nem kell újraindítani.",
+            ["IstaActiveLater"] = "ISTA+ módban ez a verzió lesz aktív: {0}. A két verzió között ott tudsz váltani.",
+            ["IstaMixed"] = "A két ISTA+ beállításai összekeveredtek, általában telepítés után. Kattints arra a verzióra, amelyiket használni szeretnéd, és az app rendbe teszi.",
+            ["IstaMixedLater"] = "A két ISTA+ beállításai összekeveredtek, általában telepítés után. Válts ISTA+ módba, és ott válaszd ki, melyiket szeretnéd használni.",
+            ["IstaNoProfile"] = "Ennek a verziónak még nincs mentett beállítása, ezért az app nem tud rá váltani: {0}. Magától elmenti, amint a registryben csak annak a verziónak a beállításait látja.",
+            ["IstaShortcutsToggle"] = "Csak az aktív verzió parancsikonjai látszódjanak az asztalon",
+            ["IstaShortcutsHidden"] = "Most elrejtve: {0}",
+            ["IstaReadError"] = "A két ISTA+ beállításai nem olvashatók: {0}",
 
             // EDIABAS interface card
             ["InterfaceHeader"] = "EDIABAS INTERFÉSZ",

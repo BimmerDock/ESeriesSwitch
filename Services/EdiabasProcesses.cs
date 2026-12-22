@@ -33,6 +33,13 @@ namespace ESeriesSwitch.Services
             ("NcsDummy", "NCS Dummy"), ("BMW Coding Tool", "BMW Coding Tool"),
         ];
 
+        // The settings of the two ISTA+ versions must not be swapped under a running ISTA+ or its installer
+        static readonly (string Process, string Name)[] IstaNames =
+        [
+            ("ISTAGUI", "ISTA+"), ("IstaServicesHost", "ISTA+ (IstaServicesHost)"), ("IstaOperation", "ISTA+ (IstaOperation)"),
+            ("ISTAAOS_Installation", "ISTAAOS_Installation"),
+        ];
+
         /// <summary>The EDIABAS background processes running from the E-series EDIABAS\BIN folder.</summary>
         public static List<Process> FindServers()
         {
@@ -68,8 +75,16 @@ namespace ESeriesSwitch.Services
         /// environment. Tells the user which programs to close and returns false while any of them is running.
         /// </summary>
         public static bool ConfirmNoToolRunning(Func<string, MessageBoxButton, MessageBoxImage, MessageBoxResult> show)
+            => ConfirmNotRunning([.. ToolNames, .. SwitchOnlyToolNames], show);
+
+        /// <summary>The same for switching between two ISTA+ versions: only ISTA+ itself matters.</summary>
+        public static bool ConfirmNoIstaRunning(Func<string, MessageBoxButton, MessageBoxImage, MessageBoxResult> show)
+            => ConfirmNotRunning(IstaNames, show);
+
+        static bool ConfirmNotRunning(IEnumerable<(string Process, string Name)> programs,
+            Func<string, MessageBoxButton, MessageBoxImage, MessageBoxResult> show)
         {
-            var tools = FindRunning([.. ToolNames, .. SwitchOnlyToolNames]);
+            var tools = FindRunning(programs);
             if (tools.Count == 0)
                 return true;
 

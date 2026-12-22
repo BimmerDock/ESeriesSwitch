@@ -52,6 +52,7 @@ So the legacy tools only work **with** the environment variables, and ISTA+ only
 - **Works with the [ESeries Link](https://github.com/BimmerDock/ESeriesLink)** (free ICOM finder and reservation tool): the interface card shows the ICOMs it sees, the address of the ICOM reserved there is one click away, and switching to ISTA+ warns while the Link still holds an ICOM ([details below](#with-the-eseries-link)).
 - **WinKFP / NFS**: `NFS.INI` automatically uses the same interface as EDIABAS, so NFS starts without an OPPS ([details below](#winkfp--nfs)). Offline avoids the `NET-0009: TIMEOUT` error when no ICOM is connected ([details below](#ediabas-interface-icom--enet--kdcan--offline)).
 - **No switching while a tool is running**: if ISTA+ or an E-series tool (INPA, Tool32, NCS Expert, WinKFP…) is open, the app tells you which one and does not switch until you close it.
+- **Two ISTA+ versions on one PC**: if both the AOS version and the Standalone version are installed, the app finds them on any drive, shows their versions and switches between them ([details below](#two-ista-versions)). With one ISTA+ nothing changes.
 - **Restart offer** after switching.
 - **Desktop shortcuts** (optional): the E-series shortcuts disappear while ISTA+ is active, and the F/G-series ones (ISTA+, E-Sys) while E-series mode is, so you can see the mode at a glance ([details below](#desktop-shortcuts-optional)).
 - **Quick switch** without opening the window: taskbar right-click menu, or a desktop shortcut with the Ctrl+Alt+S hotkey ([details below](#quick-switch)).
@@ -204,6 +205,20 @@ To see at a glance which mode is active, the app can hide the shortcuts of the t
 - If a shortcut with the same name is already back on the desktop, the app never overwrites it. It keeps the hidden copy and tells you.
 - In the *partial* state nothing is changed.
 
+## Two ISTA+ versions
+
+ISTA+ from AOS (online, with your AOS account and licence) and ISTA+ Standalone (offline) can be installed on the same PC in different folders. They keep their settings in the same registry keys, and these override their own configuration files, so only the version whose settings are in the registry works properly.
+
+If the app finds both, the **ISTA+ versions** card appears with one button for each, and its version number if it can be read. In ISTA+ mode click the one you want to use; the active one is highlighted. No restart is needed. In E-series mode the card only shows which version will be active.
+
+- **Desktop shortcuts**: only the active version's shortcuts stay on the desktop; those of the other one (the program, the tools installed with it and its protocols folder) are hidden and come back when you switch. They are recognised by where they point to. You can turn this off on the card.
+- The app looks for them among the installed programs, the shortcuts and on every internal drive.
+- It contains no ISTA+ setting of its own: it saves what is in the registry as the active version's settings. After an AOS update the new version's settings are picked up automatically.
+- If a version was installed over the settings of the other one, the app separates them, provided it had been opened before that installation with the first version alone. Without saved settings it does not guess: it says so and does not switch.
+- **Before updating AOS, open the app once.** The AOS uninstaller also removes the shared settings of the Standalone version, and the app can only put them back if it has saved them.
+- It does not switch while ISTA+, its background programs or the AOS installer are running.
+- The app does not install, download or license ISTA+.
+
 ## Quick switch
 
 Once everything is set up, you can switch without opening the window:
@@ -222,17 +237,19 @@ A quick switch does the same as the window: it switches the mode, hides or resto
 - the `Interface` and `LoadWin64` lines in `EDIABAS.INI`, **only** when you click an interface button
 - the ENET ports in `EDIABAS.INI` (`[XEthernet] ControlPort` / `DiagnosticPort`), **only** when you choose *ENET cable* or *ICOM Next*
 - the `Interface` and `Interface_1` … `Interface_3` lines in `NFS.INI` (`[INSTANZ]`), **only** when you choose an interface or click *Sync*
-- the position of the desktop shortcuts you selected, **only** if you turned on a *Desktop shortcuts* list (moved to `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` and back)
+- the position of the desktop shortcuts you selected, **only** if you turned on a *Desktop shortcuts* list; with two ISTA+ versions also the inactive one's shortcuts, unless you turn that off (moved to `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` and back)
 - the ICOM address in `Rplus.ini` (`[ICOM_P] RemoteHost`), the ENET address in `EDIABAS.INI` (`[XEthernet] RemoteHost`) or the K+DCAN COM port in `obd.ini` (`[OBD] Port`), **only** when you click *Save*
 
+- with **two ISTA+ versions** installed: the registry keys `Rheingold` and `ISTA` below `SOFTWARE\BMWGroup\ISPI` (in `HKLM` and the signed-in user's `HKCU`), **only** when you click a version on the *ISTA+ versions* card
+
 **Creates:**
-- backup files, `settings.json` (language and shortcut selection) and the `HiddenShortcuts` folder in `C:\ProgramData\ESeriesSwitch\`
+- backup files, the saved ISTA+ settings (`IstaProfiles`), `settings.json` (language and shortcut selection) and the `HiddenShortcuts` folder in `C:\ProgramData\ESeriesSwitch\`
 - the `E-Series - ISTA+ Switch` shortcut on your desktop, **only** when you click *Create shortcut*
 - the two entries of the taskbar right-click menu (Windows jump list)
 
 **Never touches:**
 - user-level environment variables (it only reads them and warns you)
-- ISTA+, INPA, WinKFP, NCS Expert or any of their files
+- the files of ISTA+, INPA, WinKFP and NCS Expert
 - the rest of `EDIABAS.INI`, `Rplus.ini`, `obd.ini`, `NFS.INI` and `C:\EC-APPS`
 - network settings, the ICOM or Windows services
 
@@ -246,6 +263,7 @@ The app's log is in `C:\ProgramData\ESeriesSwitch\Logs\` (**Log files** button):
 
 - `backup_YYYYMMDD_HHMMSS.json` contains the environment **before** a switch: `Path`, `PathKind` and `EdiabasConfigDir`.
 - `EDIABAS_…`, `Rplus_…`, `obd_…` and `NFS_YYYYMMDD_HHMMSS.INI` contain a copy of the file **before** an interface or connection setting change.
+- `ista_registry_…json` contains the shared ISTA+ settings **before** switching between two ISTA+ versions; `ista_Standalone_…` and `ista_Aos_…json` contain earlier saved settings of a version.
 
 **Manual restore of the environment:**
 1. Open *System Properties* → *Environment Variables…* (or run `rundll32 sysdm.cpl,EditEnvironmentVariables` as administrator).
@@ -304,6 +322,8 @@ This repository contains **no** BMW software, data files or other proprietary ma
 
 ## Changelog
 
+- **1.10.0**
+  - **Two ISTA+ versions on one PC**: if the AOS and the Standalone version are both installed, the app finds them on any drive, shows their versions and switches between them in ISTA+ mode. Only the active version's shortcuts stay on the desktop (can be turned off). With one ISTA+ the window is unchanged.
 - **1.9.2**
   - Switching is refused while ISTA+ or an E-series tool (INPA, Tool32, NCS Expert, WinKFP / NFS, Best/2, NCS Dummy, BMW Coding Tool, ESeries Studio) is running: the app names the programs to close. This applies to the window and the quick switch, in both directions.
 - **1.9.1**

@@ -119,9 +119,21 @@ namespace ESeriesSwitch
 
         static void TryApplyShortcuts(SettingsData settings, ToolMode mode)
         {
+            // Without this, a quick switch would put the hidden shortcuts of the inactive ISTA+ back
+            List<string> inactiveIsta = [];
             try
             {
-                DesktopShortcuts.ApplyForMode(settings, mode);
+                var active = IstaProfiles.KindOf(IstaProfiles.Default.GetState());
+                inactiveIsta = [.. DesktopShortcuts.OfInactiveIsta(IstaInstallations.Find(), active).Select(i => i.Key)];
+            }
+            catch (Exception ex)
+            {
+                Log.Error("The ISTA+ shortcuts cannot be looked up", ex);
+            }
+
+            try
+            {
+                DesktopShortcuts.ApplyForMode(settings, mode, inactiveIsta);
             }
             catch
             {

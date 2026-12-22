@@ -190,8 +190,8 @@ namespace ESeriesSwitch
             RefreshInterface();
 
             _mode = status.Mode;
-            SyncShortcuts();
             RefreshShortcuts();
+            RefreshIsta(); // then hides / puts back the shortcuts: it has to know which ISTA+ is active
             RefreshQuickSwitch();
         }
 
@@ -203,11 +203,11 @@ namespace ESeriesSwitch
         // E-series list: hidden in ISTA+ mode. F/G list: hidden in E-series mode. The partial state changes nothing.
         void SyncShortcuts()
         {
-            if (_mode is not { } mode)
+            if (_mode is not { } mode || _inactiveIstaShortcuts is not { } inactiveIsta)
                 return;
             try
             {
-                var result = DesktopShortcuts.ApplyForMode(_settings, mode);
+                var result = DesktopShortcuts.ApplyForMode(_settings, mode, inactiveIsta.Select(i => i.Key));
                 if (result == null)
                     return;
                 var messages = new List<string>();
@@ -912,6 +912,160 @@ namespace ESeriesSwitch
                 Restart();
         }
 
+        // ----- Two ISTA+ versions on this PC (Standalone and AOS): one uses the shared registry settings at a time -----
+
+        List<IstaInstallation> _istas = [];
+        List<ShortcutItem>? _inactiveIstaShortcuts; // null until the first search is done
+        int _istaRefresh;
+
+        /// <summary>
+        /// Looks for the installed ISTA+ versions in the background and saves the active one's settings. The card only
+        /// appears when both kinds are installed; with one ISTA+ the window looks the same as without this feature.
+        /// </summary>
+        async void RefreshIsta()
+        {
+            int refresh = ++_istaRefresh;
+            var state = IstaRegistryState.Unknown;
+            string? error = null;
+            List<ShortcutItem> inactive = [];
+            var saved = new HashSet<IstaKind>();
+            var istas = await Task.Run(() =>
+            {
+                var found = IstaInstallations.Find();
+                try
+                {
+                    if (found.Count > 0)
+                        state = IstaProfiles.Default.Capture();
+                    if (found.Count > 1)
+                    {
+                        saved = found.Select(i => i.Kind).Where(IstaProfiles.Default.HasProfile).ToHashSet();
+                        inactive = DesktopShortcuts.OfInactiveIsta(found, IstaProfiles.KindOf(state));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("The ISTA+ settings cannot be read or saved", ex);
+                    error = ex.Message;
+                }
+                return found;
+            });
+
+            if (refresh != _istaRefresh)
+                return; // a newer refresh is on its way with the current state
+
+            if (!istas.SequenceEqual(_istas))
+                Log.Info("ISTA+ found: " + (istas.Count == 0 ? "none" : string.Join("; ", istas.Select(i => $"{i.Kind} {i.Version ?? "?"} ({i.ExePath})"))));
+            _istas = istas;
+            _inactiveIstaShortcuts = inactive;
+            ShowIsta(state, saved, error);
+            SyncShortcuts();
+            RefreshShortcuts();
+        }
+
+        void ShowIstaShortcuts()
+        {
+            _updatingShortcutsUi = true;
+            IstaShortcutsToggle.IsChecked = _settings.HideInactiveIstaShortcuts;
+            _updatingShortcutsUi = false;
+            var names = _settings.HideInactiveIstaShortcuts && _mode != ToolMode.Mixed
+                ? string.Join(", ", (_inactiveIstaShortcuts ?? []).Select(i => i.Name.Trim()))
+                : "";
+            IstaShortcutsText.Text = Loc.T("IstaShortcutsHidden", names);
+            IstaShortcutsText.Visibility = names.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void IstaShortcutsToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_updatingShortcutsUi)
+                return;
+            _settings.HideInactiveIstaShortcuts = IstaShortcutsToggle.IsChecked == true;
+            AppSettings.Save(_settings);
+            ShowIstaShortcuts();
+            SyncShortcuts();
+            RefreshShortcuts();
+        }
+
+        void ShowIsta(IstaRegistryState state, HashSet<IstaKind> saved, string? error)
+        {
+            if (_istas.Count < 2)
+            {
+                IstaCard.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var active = IstaProfiles.KindOf(state);
+            foreach (var (button, kind) in new[] { (IstaStandaloneButton, IstaKind.Standalone), (IstaAosButton, IstaKind.Aos) })
+            {
+                var ista = _istas.First(i => i.Kind == kind);
+                button.Tag = kind;
+                button.Content = IstaName(ista);
+                button.ToolTip = ista.ExePath;
+                button.IsEnabled = active == kind || (error == null && saved.Contains(kind));
+                SetToggle(button, active == kind);
+            }
+
+            // Outside ISTA+ mode only a line says which version is active; the choice belongs to ISTA+ mode
+            bool istaMode = _mode == ToolMode.Ista;
+            IstaButtons.Visibility = istaMode ? Visibility.Visible : Visibility.Collapsed;
+
+            var missing = _istas.Where(i => i.Kind != active && !saved.Contains(i.Kind)).Select(IstaName).ToList();
+            if (error != null)
+                IstaText.Text = Loc.T("IstaReadError", error);
+            else if (active is { } kind && !istaMode)
+                IstaText.Text = Loc.T("IstaActiveLater", IstaName(_istas.First(i => i.Kind == kind)));
+            else if (missing.Count > 0)
+                IstaText.Text = Loc.T("IstaNoProfile", string.Join(", ", missing));
+            else if (active == null)
+                IstaText.Text = Loc.T(istaMode ? "IstaMixed" : "IstaMixedLater");
+            else
+                IstaText.Text = Loc.T("IstaHint");
+
+            ShowIstaShortcuts();
+
+            bool appears = IstaCard.Visibility != Visibility.Visible;
+            IstaCard.Visibility = Visibility.Visible;
+            // The window was sized before the card was there: make room for it once
+            if (appears && WindowState == WindowState.Normal && SizeToContent == SizeToContent.Manual)
+            {
+                IstaCard.UpdateLayout();
+                Height = Math.Min(ActualHeight + IstaCard.ActualHeight + IstaCard.Margin.Top, MaxHeight);
+            }
+        }
+
+        static string IstaName(IstaInstallation ista) =>
+            Loc.T(ista.Kind == IstaKind.Aos ? "IstaAos" : "IstaStandalone") + (ista.Version != null ? " " + ista.Version : "");
+
+        async void IstaVersion_Click(object sender, RoutedEventArgs e)
+        {
+            var kind = (IstaKind)((Button)sender).Tag;
+            if (!EdiabasProcesses.ConfirmNoIstaRunning((text, buttons, image) => MessageBox.Show(this, text, Title, buttons, image)))
+                return;
+
+            SetBusy(true);
+            try
+            {
+                await Task.Run(() => IstaProfiles.Default.SwitchTo(kind));
+            }
+            catch (UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, Loc.T("ErrNoPermission"), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (IstaProfileMissingException)
+            {
+                MessageBox.Show(this, Loc.T("IstaNoProfile", IstaName(_istas.First(i => i.Kind == kind))), Title,
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, Loc.T("ErrSwitchFailed", Loc.Error(ex)), Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetBusy(false);
+                RefreshStatus();
+            }
+        }
+
         void Reboot_Click(object sender, RoutedEventArgs e)
         {
             var answer = MessageBox.Show(this, Loc.T("ConfirmRestart"), Title, MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -994,6 +1148,7 @@ namespace ESeriesSwitch
         {
             ToESeriesButton.IsEnabled = !busy;
             ToIstaButton.IsEnabled = !busy;
+            IstaButtons.IsEnabled = !busy;
             Cursor = busy ? Cursors.Wait : null;
         }
     }

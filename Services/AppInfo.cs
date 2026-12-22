@@ -11,6 +11,22 @@ namespace ESeriesSwitch.Services
 
         public static string VersionText => Version.ToString(3);
 
+        /// <summary>
+        /// Debug builds only: ESS_TEST_ISTA=&lt;folder&gt; keeps the settings, the desktops, the hidden shortcuts and the saved
+        /// ISTA+ settings in that folder, and the ISTA+ registry keys below HKCU\Software\ESeriesSwitchTest.
+        /// </summary>
+        internal static string? TestFolder
+        {
+            get
+            {
+#if DEBUG
+                return Environment.GetEnvironmentVariable("ESS_TEST_ISTA") is { Length: > 0 } folder ? folder : null;
+#else
+                return null;
+#endif
+            }
+        }
+
         /// <summary>Major.Minor.Build only, so that 1.2.0 and 1.2.0.0 compare as equal.</summary>
         public static Version Normalize(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0));
     }

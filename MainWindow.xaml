@@ -167,6 +167,29 @@
                     </Grid>
                 </Border>
 
+                <!-- Two ISTA+ versions on this PC: which one is active. Hidden with a single ISTA+ -->
+                <Border x:Name="IstaCard" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardHeader}"
+                                   Text="{Binding [IstaVersionsHeader], Source={x:Static loc:Loc.Instance}}"/>
+                        <UniformGrid x:Name="IstaButtons" Rows="1" Margin="0,10,0,0">
+                            <Button x:Name="IstaStandaloneButton" Margin="0,0,4,0" HorizontalAlignment="Stretch"
+                                    Click="IstaVersion_Click"/>
+                            <Button x:Name="IstaAosButton" Margin="4,0,0,0" HorizontalAlignment="Stretch"
+                                    Click="IstaVersion_Click"/>
+                        </UniformGrid>
+                        <TextBlock x:Name="IstaText" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <CheckBox x:Name="IstaShortcutsToggle" Margin="0,8,0,0"
+                                  Checked="IstaShortcutsToggle_Changed" Unchecked="IstaShortcutsToggle_Changed">
+                            <TextBlock TextWrapping="Wrap"
+                                       Text="{Binding [IstaShortcutsToggle], Source={x:Static loc:Loc.Instance}}"/>
+                        </CheckBox>
+                        <TextBlock x:Name="IstaShortcutsText" Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- EDIABAS interface (EDIABAS.INI) -->
                 <Border x:Name="InterfaceCard" Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>

@@ -52,6 +52,7 @@ Az **ESeriesSwitch** ezt egy kattintással, biztonságosan elvégzi, és egy pil
 - **Együttműködik az [ESeries Linkkel](https://github.com/BimmerDock/ESeriesLink)** (ingyenes ICOM-kereső és -foglaló): az interfészkártyán látszanak az általa látott ICOM-ok, a Linkben lefoglalt ICOM címe egy kattintással beírható, és ISTA+-ra váltáskor figyelmeztet, ha a Link még foglal ICOM-ot ([részletek lent](#az-eseries-linkkel)).
 - **WinKFP / NFS**: az `NFS.INI` automatikusan ugyanazt az interfészt használja, mint az EDIABAS, így az NFS OPPS nélkül is elindul ([részletek lent](#winkfp--nfs)). Az Offline megelőzi a `NET-0009: TIMEOUT` hibát, ha nincs ICOM csatlakoztatva ([részletek lent](#ediabas-interfész-icom--enet--kdcan--offline)).
 - **Futó program mellett nem vált**: ha nyitva van az ISTA+ vagy egy E-szériás tool (INPA, Tool32, NCS Expert, WinKFP…), az app kiírja, melyik az, és addig nem vált, amíg be nem zárod.
+- **Két ISTA+ egy gépen**: ha az AOS-es és a Standalone verzió is telepítve van, az app bármelyik meghajtón megtalálja őket, kiírja a verziójukat, és vált köztük ([részletek lent](#két-ista-verzió)). Egy ISTA+ mellett semmi nem változik.
 - **Újraindítás felajánlása** váltás után.
 - **Asztali parancsikonok** (opcionális): ISTA+ módban az E-szériás, E-szériás módban az F/G szériás (ISTA+, E-Sys) parancsikonok tűnnek el, így ránézésre látod, melyik mód aktív ([részletek lent](#asztali-parancsikonok-opcionális)).
 - **Gyorsváltás** az ablak megnyitása nélkül: a tálcaikon jobb klikkes menüjéből, vagy asztali parancsikonnal és Ctrl+Alt+S gyorsbillentyűvel ([részletek lent](#gyorsváltás)).
@@ -204,6 +205,20 @@ Hogy egy pillantással lásd, melyik mód aktív, az app el tudja rejteni azokna
 - Ha közben újra van ugyanilyen nevű parancsikon az asztalon, az app soha nem írja felül: megtartja az elrejtett példányt, és szól.
 - *Részleges* állapotban nem változik semmi.
 
+## Két ISTA+ verzió
+
+Az AOS-ből letöltött ISTA+ (online, AOS-fiókkal és licenccel) és az ISTA+ Standalone (offline) külön mappában egy gépre is telepíthető. A beállításaikat ugyanazokban a registry-kulcsokban tartják, és ezek felülírják a saját beállításfájljukat, ezért csak az a verzió működik rendesen, amelyiknek a beállításai éppen a registryben vannak.
+
+Ha az app mindkettőt megtalálja, megjelenik az **ISTA+ verziók** kártya, verziónként egy gombbal, és a verziószámmal, ha az kiolvasható. ISTA+ módban kattints arra, amelyiket használni szeretnéd; az aktív ki van emelve. A gépet nem kell újraindítani. E-szériás módban a kártya csak azt írja ki, melyik verzió lesz aktív.
+
+- **Asztali parancsikonok**: az asztalon csak az aktív verzió parancsikonjai maradnak; a másikéi (a program, a vele települt eszközök és a protokollmappája) eltűnnek, és váltáskor visszajönnek. Az app arról ismeri fel őket, hogy hová mutatnak. A kártyán kikapcsolható.
+- Az app a telepített programok és a parancsikonok között, valamint minden belső meghajtón keresi őket.
+- Saját ISTA+ beállítást nem tartalmaz: azt menti el az aktív verzió beállításaként, ami a registryben van. AOS-frissítés után így az új verzió beállításai maguktól bekerülnek.
+- Ha az egyik verziót a másik beállításaira telepítették rá, az app szétválasztja őket, feltéve, hogy a telepítés előtt, amikor még csak az első verzió volt fent, már meg volt nyitva. Mentett beállítás nélkül nem találgat: szól, és nem vált.
+- **AOS-frissítés előtt nyisd meg egyszer az appot.** Az AOS eltávolítója a Standalone közös beállításait is törli, és az app csak akkor tudja visszatenni őket, ha előtte elmentette.
+- Nem vált, amíg fut az ISTA+, annak valamelyik háttérprogramja vagy az AOS telepítője.
+- Az app nem telepít, nem tölt le és nem licencel ISTA+-t.
+
 ## Gyorsváltás
 
 Ha minden be van állítva, az ablak megnyitása nélkül is válthatsz:
@@ -222,17 +237,19 @@ A gyorsváltás ugyanazt csinálja, mint az ablak: átvált, elrejti vagy vissza
 - az `EDIABAS.INI` `Interface` és `LoadWin64` sorát, de **csak** interfészgombra kattintva
 - az ENET portokat az `EDIABAS.INI`-ben (`[XEthernet] ControlPort` / `DiagnosticPort`), de **csak** az *ENET kábel* / *ICOM Next* választásakor
 - az `NFS.INI` `Interface` és `Interface_1` … `Interface_3` sorát (`[INSTANZ]`), de **csak** interfész választásakor vagy a *Szinkron* gombra kattintva
-- a kijelölt asztali parancsikonok helyét, de **csak** ha bekapcsoltál egy *Asztali parancsikonok* listát (áthelyezés a `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` mappába és vissza)
+- a kijelölt asztali parancsikonok helyét, de **csak** ha bekapcsoltál egy *Asztali parancsikonok* listát; két ISTA+ esetén a nem aktív verzió parancsikonjaiét is, hacsak ezt ki nem kapcsolod (áthelyezés a `C:\ProgramData\ESeriesSwitch\HiddenShortcuts` mappába és vissza)
 - az ICOM címét az `Rplus.ini`-ben (`[ICOM_P] RemoteHost`), az ENET címét az `EDIABAS.INI`-ben (`[XEthernet] RemoteHost`) vagy a K+DCAN COM portját az `obd.ini`-ben (`[OBD] Port`), de **csak** a *Mentés* gombra kattintva
 
+- **két telepített ISTA+** esetén a `Rheingold` és az `ISTA` registry-kulcsot a `SOFTWARE\BMWGroup\ISPI` alatt (a `HKLM`-ben és a bejelentkezett felhasználó `HKCU`-jában), de **csak** ha az *ISTA+ verziók* kártyán egy verzióra kattintasz
+
 **Létrehozza:**
-- a mentésfájlokat, a `settings.json`-t (nyelv és a parancsikonok kijelölése) és a `HiddenShortcuts` mappát itt: `C:\ProgramData\ESeriesSwitch\`
+- a mentésfájlokat, az ISTA+ mentett beállításait (`IstaProfiles`), a `settings.json`-t (nyelv és a parancsikonok kijelölése) és a `HiddenShortcuts` mappát itt: `C:\ProgramData\ESeriesSwitch\`
 - az `E-Series - ISTA+ Switch` parancsikont az asztalodon, de **csak** a *Parancsikon létrehozása* gombra kattintva
 - a tálcaikon jobb klikkes menüjének két bejegyzését (Windows jump list)
 
 **Soha nem nyúl hozzá:**
 - a felhasználói szintű környezeti változókhoz (ezeket csak olvassa, és figyelmeztet)
-- az ISTA+-hoz, INPA-hoz, WinKFP-hez, NCS Experthez és ezek fájljaihoz
+- az ISTA+, az INPA, a WinKFP és az NCS Expert fájljaihoz
 - az `EDIABAS.INI`, az `Rplus.ini`, az `obd.ini` és az `NFS.INI` többi részéhez, valamint a `C:\EC-APPS` többi fájljához
 - a hálózati beállításokhoz, az ICOM-hoz és a Windows-szolgáltatásokhoz
 
@@ -246,6 +263,7 @@ Az app naplója: `C:\ProgramData\ESeriesSwitch\Logs\` (**Naplófájlok** gomb): 
 
 - `backup_ÉÉÉÉHHNN_ÓÓPPMM.json`: a környezeti változók állapota **a váltás előtt**: `Path`, `PathKind`, `EdiabasConfigDir`.
 - `EDIABAS_…`, `Rplus_…`, `obd_…` és `NFS_ÉÉÉÉHHNN_ÓÓPPMM.INI`: a fájl másolata **az interfész vagy egy kapcsolati beállítás módosítása előtt**.
+- `ista_registry_…json`: a közös ISTA+ beállítások **a két ISTA+ közti váltás előtt**; `ista_Standalone_…` és `ista_Aos_…json`: egy verzió korábbi mentett beállításai.
 
 **A környezeti változók kézi visszaállítása:**
 1. Nyisd meg a *Rendszer tulajdonságai* → *Környezeti változók…* ablakot (vagy futtasd rendszergazdaként a `rundll32 sysdm.cpl,EditEnvironmentVariables` parancsot).
@@ -304,6 +322,8 @@ A tároló **nem** tartalmaz BMW-szoftvert, adatfájlokat vagy más, jogvédett 
 
 ## Verziók
 
+- **1.10.0**
+  - **Két ISTA+ egy gépen**: ha az AOS-es és a Standalone verzió is telepítve van, az app bármelyik meghajtón megtalálja őket, kiírja a verziójukat, és ISTA+ módban vált köztük. Az asztalon csak az aktív verzió parancsikonjai látszanak (kikapcsolható). Egy ISTA+ mellett az ablak változatlan.
 - **1.9.2**
   - Nem lehet váltani, amíg fut az ISTA+ vagy egy E-szériás tool (INPA, Tool32, NCS Expert, WinKFP / NFS, Best/2, NCS Dummy, BMW Coding Tool, ESeries Studio): az app kiírja, mit kell bezárni. Az ablakban és a gyorsváltásnál is így működik, mindkét irányban.
 - **1.9.1**
